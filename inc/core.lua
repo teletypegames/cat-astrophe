@@ -155,11 +155,11 @@ MAX_CATS = 6
 CATNIP_GAP, SPRAY_GAP = {600, 1200}, {900, 1800}
 
 CATS = {
-  {name = "chonk", pat = "line", note = "G-5"},
-  {name = "zoomies", pat = "circle", note = "E-6"},
-  {name = "sparky", pat = "zigzag", note = "A-6"},
-  {name = "floof", pat = "wavy", note = "D-6"},
-  {name = "schrod", pat = nil, note = "F#6"},
+  {name = "chonk", pat = "line", note = "E-5"},
+  {name = "zoomies", pat = "circle", note = "C-6"},
+  {name = "sparky", pat = "zigzag", note = "E-6"},
+  {name = "floof", pat = "wavy", note = "A-5"},
+  {name = "schrod", pat = nil, note = "D-6"},
 }
 
 SFX_MEOW, SFX_PICK, SFX_TRANCE, SFX_SPRAY, SFX_THUMP, SFX_SQUEAK, SFX_STAGE = 0, 1, 2, 3, 4, 5, 6
