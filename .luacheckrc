@@ -3,9 +3,9 @@ std = "lua53"
 globals = {
   "TIC", "BOOT", "SCN", "BDR", "OVR", "MENU",
   "core", "paths", "stages", "player", "cats", "pickups", "hud", "game", "scenes",
-  "W", "H", "U", "D", "L", "R", "A", "B", "MARGIN",
+  "W", "H", "U", "D", "L", "R", "A", "B", "MARGIN", "OUT", "DEAD_T",
   "WARN_T", "TRANCE_T", "FLEE_MUL", "MOUSE_V", "PICK_V", "HIT_CAT", "HIT_PICK",
-  "STAGE_AT", "OVERTIME", "GAP_MIN", "V_MAX", "CATNIP_GAP", "SPRAY_GAP", "CATS",
+  "STAGE_AT", "OVERTIME", "RATE0", "RATE_UP", "V0", "V_UP", "GAP_MIN", "V_MAX", "CATNIP_GAP", "SPRAY_GAP", "CATS",
   "SFX_MEOW", "SFX_PICK", "SFX_TRANCE", "SFX_SPRAY", "SFX_THUMP", "SFX_SQUEAK", "SFX_STAGE",
   "MUS_TITLE", "MUS_GAME",
   "SPR_MOUSE", "SPR_CHONK", "SPR_ZOOMIES", "SPR_SPARKY", "SPR_FLOOF", "SPR_SCHROD",

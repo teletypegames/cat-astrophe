@@ -11,8 +11,9 @@
 -- Screen 240x136, 60 fps; every timer counts frames. The whole screen
 -- is the field; the HUD (y 0..7: score, best, stage, item slots) is
 -- drawn on top of it. Every x,y is a CENTRE (sprites drawn at x-8,y-8).
--- Things spawn MARGIN px outside the screen and leave when they are
--- MARGIN px outside again.
+-- Things spawn MARGIN px outside the screen and are gone once out of
+-- sight again: paths.off = more than OUT px outside (OUT < MARGIN, so a
+-- path played back to its origin is off too).
 -- Palette: Sweetie 16 (0 black 1 purple 2 red 3 orange 4 yellow
 -- 5 lime 6 green 7 teal 8 navy 9 blue 10 sky 11 cyan 12 white
 -- 13 light grey 14 grey 15 dark grey).
@@ -38,8 +39,9 @@
 --   "run"    : s += v; deadly to the mouse (cats only)
 --   "trance" : catnip; s frozen for TRANCE_T, harmless, then "run" again
 --   "flee"   : spray; s -= FLEE_MUL*v (the path played backwards), harmless
---   Leaving: seen and off-screen (paths.off), or s > paths.MAX_S
---   (never came on screen). A cat that leaves scores +1, whatever its mode.
+--   Leaving: seen and paths.off(m) (a fleeing cat back at its origin
+--   too), or s > paths.MAX_S (never came on screen). A cat that leaves
+--   scores +1, whatever its mode.
 --   A pickup that leaves is gone; touching one stores it (g.held).
 --   A module may add private fields to m that only it reads.
 --
@@ -64,7 +66,9 @@
 -- stages.params(n) -> {gap=<frames between cat spawns>,
 --   kinds={{cat=<CATS entry>, w=<spawn weight>, v=<px/frame>}, ...}}
 --   Every stage unlocks its cat and speeds up / spawns more of the older
---   ones; overtime only scales, capped (GAP_MIN, V_MAX).
+--   ones; overtime only scales, capped (GAP_MIN, V_MAX). Cat i at stage
+--   n (n >= i) spawns at RATE0*(1+RATE_UP*(n-i)) per frame and runs at
+--   V0*(1+V_UP*(n-i)); gap = 1 / the sum of the rates, w = the rate.
 --
 -- Pickups: catnip (CATNIP_GAP) and spray (SPRAY_GAP), random frames in
 -- [lo,hi]. A type's timer runs only while that type is neither held nor
@@ -79,9 +83,10 @@
 --   paths.place(m)               m.x, m.y = paths.pos(m, m.s); sets m.seen
 --   paths.edge()  -> x, y        random point MARGIN px outside an edge
 --   paths.aim(m, tx, ty)         m.dx, m.dy = unit vector from origin
---   paths.off(m)  -> bool        more than MARGIN px outside the screen
+--   paths.off(m)  -> bool        more than OUT px outside the screen
 --   paths.MAX_S                  give-up distance
 --   stages.of(score) -> n, stages.params(n) -> see above
+--   cats.spawn(g)                one cat now (cats.update calls it)
 --   (the mouse module is `player`: `mouse` is TIC-80's own mouse() API)
 --   player.new() -> mo           {x=, y=, face=1|-1}
 --   player.update(mo, inp)       move MOUSE_V px/frame, clamp to screen
@@ -104,7 +109,9 @@
 -- Game state g (owned by game, read by everyone above):
 --   {score=0, best=core.best(), stage=1, t=<frames played>, inp=,
 --    mouse=, cats={}, pickups={}, held={catnip=false, spray=false},
---    gap=<frames to next cat>, banner=<frames left of "STAGE n!">}
+--    gap=<frames to next cat>, banner=<frames left of "STAGE n!">,
+--    dead=<nil, or frames left of the death freeze before "over">}
+--   game.g is the current g (tests read it).
 -- Scene flow: title -> game -> over {score=, best=<before the run>}
 --   -> game (A) or title (B). over saves a new best via core.set_best.
 --
@@ -122,15 +129,17 @@
 
 W, H = 240, 136
 U, D, L, R, A, B = 0, 1, 2, 3, 4, 5
-MARGIN = 12
-WARN_T, TRANCE_T, FLEE_MUL = 24, 240, 2.5
+MARGIN, OUT = 12, 9 -- OUT: a 16x16 sprite centre 9 px out is fully hidden
+WARN_T, TRANCE_T, FLEE_MUL, DEAD_T = 24, 240, 2.5, 60
 MOUSE_V, PICK_V = 1.5, 0.8
 HIT_CAT, HIT_PICK = 9, 11 -- centre distance that counts as a touch
 
 -- ponytail: start values, tuned by playing (plan: deferred to the play-test)
 STAGE_AT = {0, 10, 25, 45, 70}
 OVERTIME = 30
-GAP_MIN, V_MAX = 18, 2.6
+RATE0, RATE_UP = 1 / 90, 0.3 -- stage 1: a chonk every 1.5 s; +30%/stage
+V0, V_UP = 1.0, 0.1
+GAP_MIN, V_MAX = 24, 2.6
 CATNIP_GAP, SPRAY_GAP = {600, 1200}, {900, 1800}
 
 CATS = {

@@ -18,11 +18,17 @@ end
 for _, n in ipairs({"cls", "pix", "line", "rect", "rectb", "circ", "circb", "elli", "ellib",
   "tri", "trib", "textri", "ttri", "spr", "map", "clip", "sfx", "music", "poke", "poke1",
   "poke2", "poke4", "memcpy", "memset", "sync", "vbank", "trace", "exit", "reset", "mset",
-  "fset", "pmem"}) do
+  "fset"}) do
   rec(n)
 end
 for _, n in ipairs({"peek", "peek1", "peek2", "peek4", "mget"}) do rec(n, 0) end
 rec("fget", false)
+
+stub.pmem = {}
+function pmem(i, v)
+  if v then stub.pmem[i] = v end
+  return stub.pmem[i] or 0
+end
 rec("key", false)
 rec("keyp", false)
 
