@@ -105,12 +105,10 @@ end
 
 -- how to play: one line each, with an icon
 local HOWTO = {
-  {"a sign on the edge: a cat is coming", function(x, y) hud.warn(x + 8, y + 3, core.f) end},
-  {"cats run at your spot. touch = snack", function(x, y) spr(SPR_CHONK + (core.f // 10) % 2 * 2, x, y - 5, 0, 1, 0, 0, 2, 2) end},
-  {"every cat that leaves = 1 point", function(x, y) print("+1", x + 3, y, 4) end},
+  {"a cat is coming", function(x, y) hud.warn(x + 8, y + 3, core.f) end},
+  {"run away from them", function(x, y) spr(SPR_CHONK + (core.f // 10) % 2 * 2, x, y - 5, 0, 1, 0, 0, 2, 2) end},
   {"A catnip: cats trance out, harmless", function(x, y) spr(SPR_CATNIP_S, x + 4, y - 1, 0) end},
   {"B spray: cats flee back, harmless", function(x, y) spr(SPR_SPRAY_S, x + 4, y - 1, 0) end},
-  {"hold one of each. beat your best!", function(x, y) spr(SPR_MOUSE + (core.f // 10) % 2 * 2, x, y - 6, 0, 1, 0, 0, 2, 2) end},
 }
 
 scenes.intro = {}
@@ -134,7 +132,7 @@ function scenes.intro.draw()
   cls(8)
   hud.cprint("HOW TO SURVIVE", 6, 4, 2)
   for i, h in ipairs(HOWTO) do
-    local y = 26 + (i - 1) * 16
+    local y = 34 + (i - 1) * 20
     h[2](8, y)
     print(h[1], 30, y, 12)
   end
