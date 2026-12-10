@@ -110,7 +110,10 @@
 --   hud.draw(g)                  score (heartbeat once g.score >= g.best
 --                                and g.best > 0), best, stage, item slots,
 --                                stage-up banner
---   hud.thump(g) -> bool         true on the frame a heartbeat lands (SFX)
+--   hud.thump(g) -> bool         call once per played frame; true on the
+--                                frame a heartbeat (lub) lands: play
+--                                SFX_THUMP (it holds the dub too). The
+--                                beat quickens with the stage.
 --   hud.cprint(s, y, c, scale)   centred print
 --   game  (itself a scene)
 --   scenes.title / scenes.over
@@ -121,9 +124,10 @@
 --    mouse=, cats={}, pickups={}, held={catnip=false, spray=false},
 --    gap=<frames to next cat>, banner=<frames left of "STAGE n!">,
 --    dead=<nil, or frames left of the death freeze before "over">,
---    ptimer=, burst=<nil or {kind="catnip"|"spray", t=<frames left>}>}
+--    ptimer=, burst=<nil or {kind="catnip"|"spray", t=<frames left>}>,
+--    killer=<the cat that caught the mouse>, beat=, beat_p= (owned by hud)}
 --   game.g is the current g (tests read it).
--- Scene flow: title -> game -> over {score=, best=<before the run>}
+-- Scene flow: title -> game -> over {score=, best=<before the run>, stage=}
 --   -> game (A) or title (B). over saves a new best via core.set_best.
 --
 -- The build concatenates every file into ONE chunk: a module's private
@@ -131,7 +135,9 @@
 -- leaks between files, Lua's 200-local limit per function).
 --
 -- Sound: SFX_* / MUS_* below; play through core.sfx / core.music.
--- Each cat meows on SFX_MEOW at its own CATS[i].note.
+-- Channels: music 0..1, heartbeat and jingles 2, everything else 3 (so
+-- a thump never cuts a meow). Each cat meows on SFX_MEOW at its own
+-- CATS[i].note.
 -- Assets (meta.assets.lua) build LAST: TIC-80 ends the code at the first
 -- line starting with "-- <", so no other line may start that way.
 -- Drawing: spr(SPR_*) with colour key 0 where a sprite exists,
@@ -233,14 +239,14 @@ function core.set_best(n)
   pmem(0, n)
 end
 
--- sfx on channel 3 (music keeps 0..2); nil note = the sfx's own note
---- Plays a sound effect on channel 3.
+--- Plays a sound effect (channel 3 unless told otherwise).
 --- @within core
 --- @param id number SFX id (one of the SFX_* constants).<br/>
 --- @param[opt] dur number Duration in frames (default 30).<br/>
 --- @param[opt] note string Note like "C-4"; nil plays the sfx's own note.<br/>
-function core.sfx(id, dur, note)
-  sfx(id, note, dur or 30, 3)
+--- @param[opt] ch number Channel (default 3; 2 for the heartbeat and jingles).<br/>
+function core.sfx(id, dur, note, ch)
+  sfx(id, note, dur or 30, ch or 3)
 end
 
 --- Starts a music track, or stops the music when id is nil.

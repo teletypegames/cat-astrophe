@@ -54,6 +54,7 @@ for i = 1, 6 do
   assert(scenes.over.new_best == (score > best), "new best flag wrong")
   best = math.max(best, score)
   assert(core.best() == best, "best not saved")
+  assert(scenes.over.stage == stages.of(score), "game over shows the wrong stage")
   wait(30)
   press(i < 6 and A or B)
 end
@@ -63,6 +64,8 @@ assert(best > 0, "nobody ever scored")
 -- an untouchable mouse: cats cross, scores climb, every stage and kind shows up
 local hit = cats.hit
 cats.hit = function() end
+local thumps, sfx_ = 0, core.sfx
+core.sfx = function(id, ...) if id == SFX_THUMP then thumps = thumps + 1 end return sfx_(id, ...) end
 wait(30)
 press(A)
 local kinds, most, seen = {}, 0, {}
@@ -77,6 +80,8 @@ end
 local g = game.g
 assert(g.stage >= 6, "stage " .. g.stage .. " after 6 min (score " .. g.score .. ")")
 for _, c in ipairs(CATS) do assert(kinds[c.name], c.name .. " never spawned") end
+assert(thumps > 10, "no heartbeat after passing the best (" .. thumps .. " thumps)")
+core.sfx = sfx_
 assert(seen.trance and seen.flee, "no trance or no flee in the untouchable run")
 assert(most == MAX_CATS, "most cats at once: " .. most .. ", want the cap " .. MAX_CATS)
 cats.hit = hit

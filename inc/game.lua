@@ -42,7 +42,7 @@ end
 function game.update()
   if g.dead then
     g.dead = g.dead - 1
-    if g.dead <= 0 then core.go(scenes.over, {score = g.score, best = g.best}) end
+    if g.dead <= 0 then core.go(scenes.over, {score = g.score, best = g.best, stage = g.stage}) end
     return
   end
   g.t = g.t + 1
@@ -54,13 +54,15 @@ function game.update()
   local n = stages.of(g.score)
   if n > g.stage then
     g.stage, g.banner = n, BANNER_T
-    core.sfx(SFX_STAGE)
+    core.sfx(SFX_STAGE, 30, nil, 2)
   end
   if g.banner > 0 then g.banner = g.banner - 1 end
-  if cats.hit(g) then
+  if hud.thump(g) then core.sfx(SFX_THUMP, 20, nil, 2) end
+  g.killer = cats.hit(g)
+  if g.killer then
     g.dead = DEAD_T
     core.music()
-    core.sfx(SFX_SQUEAK)
+    core.sfx(SFX_SQUEAK, 20)
   end
 end
 
@@ -93,6 +95,10 @@ function game.draw()
   cats.draw(g)
   player.draw(g.mouse, g.dead ~= nil)
   burst()
+  if g.dead then -- the winner gloats
+    local k = g.killer
+    print("NOM!", math.floor(k.x) - 11, math.floor(k.y) - 18, 12, false, 1, false)
+  end
   hud.draw(g)
 end
 end
