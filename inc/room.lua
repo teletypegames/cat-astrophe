@@ -30,10 +30,8 @@ function room.floor(top, shimmer)
   core.pal()
 end
 
-local function rug() -- braided rings only: the middle stays readable
-  for _, r in ipairs({{42, 2}, {41, 2}, {36, 1}, {35, 1}, {30, 2}, {29, 2}}) do
-    ellib(120, 72, r[1], r[1] // 2, r[2])
-  end
+local function rug() -- two thin dark rings: a hint of a rug, nothing to dodge by eye
+  for _, r in ipairs({42, 35}) do ellib(120, 72, r, r // 2, 1) end
 end
 
 local function bowls()

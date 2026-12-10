@@ -96,7 +96,7 @@ function scenes.title.draw()
   wall()
   eyes(t.home > 0 and HOLE_X or t.x + 8)
   letters()
-  hud.cprint("can you make it out with the cheese alive?", 26, 13)
+  hud.cprint("steal the treat, or be the treat", 26, 13)
   local best = core.best()
   if best > 0 then hud.cprint("BEST " .. best, 68, 12) end
   if (core.f // 30) % 2 == 0 then hud.cprint("press A", 82, 4) end
