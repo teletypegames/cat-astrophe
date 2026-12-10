@@ -2,7 +2,12 @@
 --   lua tests/smoke.lua [cat-astrophe.lua]
 -- Fails on any runtime error, a run that never ends, or a stage that never comes.
 local stub = dofile("tests/tic_stub.lua")
-dofile(arg[1] or "cat-astrophe.lua")
+local cart = arg[1] or "cat-astrophe.lua"
+local fh = assert(io.open(cart))
+-- without a PALETTE section TIC-80 loads an all-black palette: a silent black screen
+assert(fh:read("a"):find("\n%-%- <PALETTE>"), "cart has no PALETTE section")
+fh:close()
+dofile(cart)
 
 local function frame(held)
   stub.held = held or {}
