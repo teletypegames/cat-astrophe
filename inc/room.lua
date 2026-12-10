@@ -63,8 +63,8 @@ local function fish()
   line(8, 103, 12, 100, 12)
   line(12, 100, 28, 100, 12)
   for x = 15, 25, 3 do line(x, 97, x, 103, 12) end
-  tri(28, 100, 33, 96, 33, 104, 12)
-  pix(31, 99, 0)
+  tri(28, 96, 28, 104, 33, 100, 12) -- head: wide at the spine, nose out
+  pix(30, 99, 0)
 end
 
 local function paw(x, y, c)

@@ -195,10 +195,13 @@ MUS_TITLE, MUS_GAME = 0, 1
 
 -- sprite sheet (ids 256+): 16x16 = 2x2 cells, 8x8 = 1 cell; +2 = 2nd frame
 -- cats face right (drawn flipped when running left)
-SPR_MOUSE, SPR_CHONK, SPR_ZOOMIES, SPR_SPARKY = 256, 260, 264, 268 -- 16x16 x2
+SPR_MOUSE, SPR_CHONK, SPR_ZOOMIES, SPR_SPARKY = 256, 260, 264, 268 -- 16x16 x2 (mouse: upright, cheese overhead)
 SPR_FLOOF, SPR_SCHROD = 288, 292 -- 16x16 x2
 SPR_SCHROD_EMPTY = 300 -- 16x16: the box with nobody in it (the flicker)
 SPR_BOING = 326 -- 16x16: +0 crouching, +2 leaping
+-- the four-legged mouse (until 2026-12-10) stays in the sheet: to bring it back, set
+-- SPR_MOUSE, SPR_MOUSE_DEAD = SPR_MOUSE_CLASSIC, SPR_MOUSE_DEAD_CLASSIC
+SPR_MOUSE_CLASSIC, SPR_MOUSE_DEAD_CLASSIC = 330, 334 -- 16x16 (+2 = 2nd run frame)
 SPR_MOUSE_DEAD = 302 -- 16x16: squashed, the cheese knocked off
 SPR_CATNIP, SPR_SPRAY = 296, 298 -- 16x16: a grass tuft, a spray bottle
 SPR_BANG, SPR_SPARK, SPR_DROP = 320, 321, 322 -- 8x8
