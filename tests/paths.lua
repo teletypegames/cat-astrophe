@@ -3,7 +3,7 @@ local stub = dofile("tests/tic_stub.lua")
 stub.load("core.lua", "paths.lua")
 
 local function near(a, b) return math.abs(a - b) < 1e-6 end
-local PATS = {"line", "circle", "zigzag", "wavy"}
+local PATS = {"line", "leap", "circle", "zigzag", "wavy"}
 
 math.randomseed(1)
 for _ = 1, 200 do
@@ -16,7 +16,9 @@ for _, pat in ipairs(PATS) do
   for _ = 1, 50 do
     local m = {pat = pat, s = 0, v = 1.3}
     m.ox, m.oy = paths.edge()
-    paths.aim(m, math.random(20, W - 20), math.random(20, H - 20))
+    local tx, ty = math.random(20, W - 20), math.random(20, H - 20)
+    paths.aim(m, tx, ty)
+    paths.leaps(m, tx, ty)
     assert(near(m.dx * m.dx + m.dy * m.dy, 1), "aim is not a unit vector")
     paths.place(m)
     assert(near(m.x, m.ox) and near(m.y, m.oy), pat .. ": s=0 is not the origin")
@@ -49,7 +51,7 @@ for _, pat in ipairs(PATS) do
 end
 
 -- the shapes differ from each other (distinct movement)
-local base = {ox = 0, oy = 0, dx = 1, dy = 0}
+local base = {ox = 0, oy = 0, dx = 1, dy = 0, v = 1, l1 = 60, l2 = 120}
 for i = 1, #PATS do
   for j = i + 1, #PATS do
     local a = setmetatable({pat = PATS[i]}, {__index = base})
@@ -73,5 +75,23 @@ for s = 1, 60 do
   px = x
 end
 assert(back, "circle does not loop")
+
+-- leap: crouches still, lands exactly where it aimed, airborne in between, out past the edge
+for _ = 1, 50 do
+  local m = {pat = "leap", s = 0, v = 1 + math.random()}
+  m.ox, m.oy = paths.edge()
+  local tx, ty = math.random(20, W - 20), math.random(20, H - 20)
+  paths.aim(m, tx, ty)
+  paths.leaps(m, tx, ty)
+  local crouch, air1 = LEAP_CROUCH * m.v, m.l1 / LEAP_AIR
+  local x0, y0, z0 = paths.pos(m, crouch * 0.9)
+  assert(near(x0, m.ox) and near(y0, m.oy) and z0 == 0, "leap moves while crouching")
+  local _, _, zm = paths.pos(m, crouch + air1 / 2)
+  assert(zm > 8, "leap does not leave the floor")
+  local lx, ly, lz = paths.pos(m, crouch + air1 + 0.001)
+  assert(math.abs(lx - tx) < 0.1 and math.abs(ly - ty) < 0.1 and lz == 0, "leap misses the target")
+  local ex, ey = paths.pos(m, 2 * crouch + air1 + m.l2 / LEAP_AIR + 0.001)
+  assert(paths.off({x = ex, y = ey}), "the 2nd leap does not carry it off screen")
+end
 
 stub.log("paths ok")

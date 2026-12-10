@@ -15,14 +15,15 @@ local QUIPS = {
   "Schrodinger says: both. You lost both.",
   "Should have brought more catnip.",
   "Meow you know.",
+  "Boing. Boing. Nom.",
 }
 local INPUT_T = 30 -- frames before a menu takes input (no mashed-through screens)
 
 -- the title is a little scene: a dark room, a big cat's eyes in the dark, one cat on
 -- patrol along the floor, and the mouse peeking out of its hole (ducking when the cat is close)
-local PATROL = { -- sprite, frames per step, px per frame
-  {SPR_CHONK, 10, 0.5}, {SPR_ZOOMIES, 5, 1.4}, {SPR_SPARKY, 6, 1.0},
-  {SPR_FLOOF, 12, 0.4}, {SPR_SCHROD, 8, 0.7},
+local PATROL = { -- sprite, frames per step, px per frame, hops
+  {SPR_CHONK, 10, 0.5}, {SPR_BOING, 0, 0.9, true}, {SPR_ZOOMIES, 5, 1.4},
+  {SPR_SPARKY, 6, 1.0}, {SPR_FLOOF, 12, 0.4}, {SPR_SCHROD, 8, 0.7},
 }
 local HOLE_X, FLOOR_Y = 200, 104
 local EYES = {92, 148}
@@ -118,7 +119,14 @@ function scenes.title.draw()
   print("B spray", 132, 75, 12)
   if (core.f // 30) % 2 == 0 then hud.cprint("press A to run", 88, 4) end
   hole(math.abs(t.x + 8 - HOLE_X) < 50)
-  spr(p[1] + (core.f // p[2]) % 2 * 2, math.floor(t.x), FLOOR_Y + 4, 0, 1, t.dir < 0 and 1 or 0, 0, 2, 2)
+  local id, y = p[1], FLOOR_Y + 4
+  if p[4] then -- Boing bounds along: leap frame in the air, crouch frame on the floor
+    local z = math.floor(10 * math.abs(math.sin(core.f / 14)))
+    if z > 1 then id, y = id + 2, y - z end
+  else
+    id = id + (core.f // p[2]) % 2 * 2
+  end
+  spr(id, math.floor(t.x), y, 0, 1, t.dir < 0 and 1 or 0, 0, 2, 2)
 end
 
 scenes.over = {}

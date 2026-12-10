@@ -4,6 +4,8 @@ stub.load("core.lua", "stages.lua")
 
 local gates = {[0] = 1, [9] = 1, [10] = 2, [24] = 2, [25] = 3, [45] = 4, [69] = 4,
   [70] = 5, [99] = 5, [100] = 6, [129] = 6, [130] = 7, [400] = 16}
+assert(#STAGE_AT == #CATS, "one stage gate per cat")
+assert(stages.params(2).kinds[2].cat.name == "boing", "stage 2 is not Boing")
 for score, n in pairs(gates) do
   assert(stages.of(score) == n, "score " .. score .. ": stage " .. stages.of(score) .. ", want " .. n)
 end

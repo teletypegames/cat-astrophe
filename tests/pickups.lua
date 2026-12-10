@@ -97,4 +97,23 @@ for _, m2 in ipairs(g.cats) do left[m2] = true end
 assert(not left[a] and not left[b], "fleeing cats never left")
 assert(g.score >= 2, "scared-off cats did not score")
 
+-- Boing: harmless in the air, deadly crouching or landed
+g = state()
+g.stage = 2
+local bo
+repeat
+  g.cats = {}
+  cats.spawn(g)
+  bo = g.cats[1]
+until bo.kind == "boing"
+bo.mode = "run"
+bo.s = LEAP_CROUCH * bo.v + bo.l1 / LEAP_AIR / 2 -- top of the 1st leap
+paths.place(bo)
+g.mouse.x, g.mouse.y = bo.x, bo.y
+assert(bo.z > 3 and cats.hit(g) == nil, "a cat in mid-air caught the mouse")
+bo.s = LEAP_CROUCH * bo.v + bo.l1 / LEAP_AIR + 1 -- landed
+paths.place(bo)
+g.mouse.x, g.mouse.y = bo.x, bo.y
+assert(cats.hit(g) == bo, "a landed cat did not catch the mouse")
+
 stub.log("pickups ok")

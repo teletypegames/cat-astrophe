@@ -24,11 +24,12 @@ scared-off ones too. At most 6 cats are out at once.
 | Stage (score) | Cat | Runs |
 |---|---|---|
 | 1 (0) | Chonk | straight at you |
-| 2 (10) | Zoomies | in loops |
-| 3 (25) | Sparky | zig-zag |
-| 4 (45) | Lady Floofington | in waves |
-| 5 (70) | Schrodinger | any of the above, picked when it appears |
-| 6+ (every +30) | everyone | more often and faster, up to a cap |
+| 2 (10) | Boing | two pounces: onto where you were, then out (harmless in the air, so run under it) |
+| 3 (25) | Zoomies | in loops |
+| 4 (45) | Sparky | zig-zag |
+| 5 (70) | Lady Floofington | in waves |
+| 6 (100) | Schrodinger | any of the above, picked when it appears |
+| 7+ (every +30) | everyone | more often and faster, up to a cap |
 
 Catnip (a grass tuft) and the spray bottle drift across now and then; touch one to pick it
 up. You hold at most one of each, and a kind only shows up while you don't hold it. The

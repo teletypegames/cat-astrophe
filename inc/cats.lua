@@ -4,7 +4,7 @@ cats = {}
 --- @section cats
 
 do
-local PATS = {"line", "circle", "zigzag", "wavy"} -- Schrodinger picks one at spawn
+local PATS = {"line", "leap", "circle", "zigzag", "wavy"} -- Schrodinger picks one at spawn
 
 local function pick(kinds)
   local total = 0
@@ -26,6 +26,7 @@ function cats.spawn(g)
     s = 0, v = k.v, mode = "warn", t = WARN_T, seen = false}
   m.ox, m.oy = paths.edge()
   paths.aim(m, g.mouse.x, g.mouse.y)
+  if m.pat == "leap" then paths.leaps(m, g.mouse.x, g.mouse.y) end
   paths.place(m)
   g.cats[#g.cats + 1] = m
   core.sfx(SFX_MEOW, 30, k.cat.note)
@@ -62,7 +63,7 @@ function cats.update(g)
       m.t = math.max(0, m.t - 1)
     end
     paths.place(m)
-    if m.seen and (m.mode == "run" or m.mode == "flee") then pawprint(g, m) end
+    if m.seen and m.z == 0 and (m.mode == "run" or m.mode == "flee") then pawprint(g, m) end
     if (m.seen and paths.off(m)) or (m.mode == "flee" and m.s <= 0) or m.s > paths.MAX_S then
       table.remove(g.cats, i)
       g.score = g.score + 1
@@ -76,7 +77,7 @@ end
 --- @return table|nil The cat.
 function cats.hit(g)
   for _, m in ipairs(g.cats) do
-    if m.mode == "run" and core.near(m, g.mouse, HIT_CAT) then return m end
+    if m.mode == "run" and m.z < 3 and core.near(m, g.mouse, HIT_CAT) then return m end
   end
 end
 
@@ -100,7 +101,7 @@ end
 
 -- sprite and frames per walk step (lazy Floof ambles, Zoomies scrambles)
 local LOOK = {
-  chonk = {SPR_CHONK, 10}, zoomies = {SPR_ZOOMIES, 5}, sparky = {SPR_SPARKY, 6},
+  chonk = {SPR_CHONK, 10}, boing = {SPR_BOING, 8}, zoomies = {SPR_ZOOMIES, 5}, sparky = {SPR_SPARKY, 6},
   floof = {SPR_FLOOF, 12}, schrod = {SPR_SCHROD, 8},
 }
 local RAINBOW = {2, 3, 4, 5, 11, 10, 9, 1}
@@ -112,6 +113,14 @@ local function draw_cat(m)
   local step = look[2]
   if m.mode == "flee" then flip, step = 1 - flip, 3 end -- backwards, scrambling
   local id = look[1] + (core.f // step) % 2 * 2
+  if m.z > 0 then -- airborne: a shadow on the floor, the cat above it
+    elli(math.floor(m.x), math.floor(m.y) + 6, 5, 2, 15)
+    y = y - math.floor(m.z)
+  end
+  if m.kind == "boing" then
+    id = SPR_BOING + (m.z > 0 and 2 or 0)
+    if m.z == 0 and m.mode == "run" then x = x + (core.f // 4) % 2 end -- the pre-pounce butt wiggle
+  end
   if m.kind == "schrod" and (core.f // 3) % 3 == 0 then id = SPR_SCHROD_EMPTY end -- there. Mostly.
 
   if m.mode == "trance" then

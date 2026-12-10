@@ -26,17 +26,22 @@
 --   everyone else reads g.inp. Only core.lua calls btn/btnp.
 --
 -- Mover (a cat or a pickup; made by cats.spawn / pickups.spawn):
---   {kind=<CATS[i].name|"catnip"|"spray">, pat="line"|"circle"|"zigzag"|"wavy",
+--   {kind=<CATS[i].name|"catnip"|"spray">,
+--    pat="line"|"leap"|"circle"|"zigzag"|"wavy",
 --    ox=,oy=   origin, MARGIN px outside an edge (s=0 is here)
 --    dx=,dy=   unit direction of travel (cats: at the mouse when spawned)
 --    s=0       px travelled along the path; position = paths.pos(m, m.s)
 --    v=        px per frame (the stage's speed)
---    x=,y=     current centre, set by paths.place(m) after s changes
+--    x=,y=     current centre on the floor, set by paths.place(m)
+--    z=0       height above the floor (only "leap" leaves it), set by place
+--    l1=,l2=   "leap" only: length of the 1st leap (onto where the mouse
+--              was) and the 2nd (out past the far edge), set by paths.leaps
 --    mode="warn"|"run"|"trance"|"flee"
 --    t=        frames left in "warn" / "trance" / the "HSSS!" of "flee"
 --    seen=false  true once it has been on screen}
 --   "warn"   : not moving yet; an "!" shows on the edge (WARN_T frames)
---   "run"    : s += v; deadly to the mouse (cats only)
+--   "run"    : s += v; deadly to the mouse (cats only) while on the floor
+--              (z < 3): a leaping cat can be run under
 --   "trance" : catnip; s frozen for TRANCE_T, harmless, then "run" again
 --   "flee"   : spray; s -= FLEE_MUL*v (the path played backwards), harmless
 --   A cat has ARRIVED once it is past "warn"; catnip and spray act on the
@@ -50,20 +55,24 @@
 -- Path shape (pure, paths.pos): along the travel direction and to its
 -- side (perp = (-dy, dx)):
 --   line   along=s                       side=0
+--   leap   crouch LEAP_CROUCH frames, leap l1 (LEAP_AIR x faster, z an
+--          arc), crouch, leap l2, then plain line; along/z are piecewise
+--          in s
 --   circle along=s + R*sin(s/k)          side=R*(1-cos(s/k))  (loops)
 --   zigzag along=s                       side=triangle wave of s
 --   wavy   along=s                       side=A*sin(s/k)
 --   so flee (s going back) retraces every shape exactly.
 --
 -- Cats (CATS, by the stage that brings them; pat=nil: picked at spawn
--- from the other four):
+-- from the other five):
 --   1 chonk   line    fat orange tabby          "NOM?"
---   2 zoomies circle  black, spiral eyes        3 a.m. energy
---   3 sparky  zigzag  Siamese, lightning tail   too much coffee
---   4 floof   wavy    grey Persian, surfs       Lady Floofington
---   5 schrod  random  cat in a box, flickers    Schrodinger
+--   2 boing   leap    calico, crouch-wiggle     pounces where you were
+--   3 zoomies circle  black, spiral eyes        3 a.m. energy
+--   4 sparky  zigzag  Siamese, lightning tail   too much coffee
+--   5 floof   wavy    grey Persian, surfs       Lady Floofington
+--   6 schrod  random  cat in a box, flickers    Schrodinger
 --
--- Stages: STAGE_AT = score gates of stages 1..5; past the last one a new
+-- Stages: STAGE_AT = score gates of stages 1..6; past the last one a new
 -- stage every OVERTIME points. stages.of(score) -> n.
 -- stages.params(n) -> {gap=<frames between cat spawns>,
 --   kinds={{cat=<CATS entry>, w=<spawn weight>, v=<px/frame>}, ...}}
@@ -85,10 +94,12 @@
 -- -> "flee". The game draws the use as an expanding ring (g.burst).
 --
 -- Module APIs (each module is one global table):
---   paths.pos(m, s) -> x, y      pure
+--   paths.pos(m, s) -> x, y, z   pure
 --   paths.place(m)               m.x, m.y = paths.pos(m, m.s); sets m.seen
 --   paths.edge()  -> x, y        random point MARGIN px outside an edge
 --   paths.aim(m, tx, ty)         m.dx, m.dy = unit vector from origin
+--   paths.leaps(m, tx, ty)       m.l1, m.l2 for "leap" (after aim): land
+--                                on tx,ty, then out past the far edge
 --   paths.off(m)  -> bool        more than OUT px outside the screen
 --   paths.MAX_S                  give-up distance
 --   stages.of(score) -> n, stages.params(n) -> see above
@@ -154,11 +165,12 @@ W, H = 240, 136
 U, D, L, R, A, B = 0, 1, 2, 3, 4, 5
 MARGIN, OUT = 12, 9 -- OUT: a 16x16 sprite centre 9 px out is fully hidden
 WARN_T, TRANCE_T, FLEE_MUL, DEAD_T = 24, 240, 2.5, 60
+LEAP_CROUCH, LEAP_AIR = 30, 2.5 -- frames crouched before each leap; air speed multiplier
 MOUSE_V, PICK_V = 1.5, 0.8
 HIT_CAT, HIT_PICK = 9, 11 -- centre distance that counts as a touch
 
 -- ponytail: start values, tuned by playing (plan: deferred to the play-test)
-STAGE_AT = {0, 10, 25, 45, 70}
+STAGE_AT = {0, 10, 25, 45, 70, 100}
 OVERTIME = 30
 RATE0, RATE_UP = 1 / 90, 0.3 -- stage 1: a chonk every 1.5 s; +30%/stage
 V0, V_UP = 1.0, 0.1
@@ -168,6 +180,7 @@ CATNIP_GAP, SPRAY_GAP = {600, 1200}, {900, 1800}
 
 CATS = {
   {name = "chonk", pat = "line", note = "E-5"},
+  {name = "boing", pat = "leap", note = "G-5"},
   {name = "zoomies", pat = "circle", note = "C-6"},
   {name = "sparky", pat = "zigzag", note = "E-6"},
   {name = "floof", pat = "wavy", note = "A-5"},
@@ -182,6 +195,7 @@ MUS_TITLE, MUS_GAME = 0, 1
 SPR_MOUSE, SPR_CHONK, SPR_ZOOMIES, SPR_SPARKY = 256, 260, 264, 268 -- 16x16 x2
 SPR_FLOOF, SPR_SCHROD = 288, 292 -- 16x16 x2
 SPR_SCHROD_EMPTY = 300 -- 16x16: the box with nobody in it (the flicker)
+SPR_BOING = 326 -- 16x16: +0 crouching, +2 leaping
 SPR_MOUSE_DEAD = 302 -- 16x16: squashed, the cheese knocked off
 SPR_CATNIP, SPR_SPRAY = 296, 298 -- 16x16: a grass tuft, a spray bottle
 SPR_BANG, SPR_SPARK, SPR_DROP = 320, 321, 322 -- 8x8
