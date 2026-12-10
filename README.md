@@ -7,7 +7,7 @@ sends them back the way they came. One touch and you're a snack.
 
 TIC-80 (Lua), 1 player. Design and plan:
 [wiki: /projects/cat-astrophe](https://wiki.teletypegames.org/hu/projects/cat-astrophe).
-Work in progress (0.1.0): playable end to end, not released yet.
+Version 1.0.0.
 
 ## Play
 

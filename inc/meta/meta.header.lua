@@ -5,5 +5,5 @@
 -- site:    https://git.teletypegames.org/games/cat-astrophe
 -- repo:    https://git.teletypegames.org/games/cat-astrophe
 -- license: MIT License
--- version: 0.1.0
+-- version: 1.0.0
 -- script:  lua
