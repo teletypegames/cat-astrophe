@@ -1,0 +1,238 @@
+--- Cat-astrophe: a mouse dodges ever stranger cats that come in from every edge.
+-- @module cat-astrophe
+
+--- Core: constants, input, helpers and scene switching; the module contract below.
+--- @section core
+
+--
+-- ===================================================================
+-- CONTRACT (every module builds on this; change it only via the lead)
+-- ===================================================================
+-- Screen 240x136, 60 fps; every timer counts frames. The whole screen
+-- is the field; the HUD (y 0..7: score, best, stage, item slots) is
+-- drawn on top of it. Every x,y is a CENTRE (sprites drawn at x-8,y-8).
+-- Things spawn MARGIN px outside the screen and leave when they are
+-- MARGIN px outside again.
+-- Palette: Sweetie 16 (0 black 1 purple 2 red 3 orange 4 yellow
+-- 5 lime 6 green 7 teal 8 navy 9 blue 10 sky 11 cyan 12 white
+-- 13 light grey 14 grey 15 dark grey).
+-- In-game text is English ASCII: the TIC-80 font has no accented letters.
+--
+-- Input: core.input() -> {dx=<-1|0|1>, dy=<-1|0|1> held (8-dir),
+--   ap=<bool> A just pressed (catnip), bp=<bool> B just pressed (spray),
+--   any=<bool> A or B just pressed (menus)}
+--   The game scene calls it ONCE per frame and stores it in g.inp;
+--   everyone else reads g.inp. Only core.lua calls btn/btnp.
+--
+-- Mover (a cat or a pickup; made by cats.spawn / pickups.spawn):
+--   {kind=<CATS[i].name|"catnip"|"spray">, pat="line"|"circle"|"zigzag"|"wavy",
+--    ox=,oy=   origin, MARGIN px outside an edge (s=0 is here)
+--    dx=,dy=   unit direction of travel (cats: at the mouse when spawned)
+--    s=0       px travelled along the path; position = paths.pos(m, m.s)
+--    v=        px per frame (the stage's speed)
+--    x=,y=     current centre, set by paths.place(m) after s changes
+--    mode="warn"|"run"|"trance"|"flee"
+--    t=        frames left in "warn" / "trance"
+--    seen=false  true once it has been on screen}
+--   "warn"   : not moving yet; an "!" shows on the edge (WARN_T frames)
+--   "run"    : s += v; deadly to the mouse (cats only)
+--   "trance" : catnip; s frozen for TRANCE_T, harmless, then "run" again
+--   "flee"   : spray; s -= FLEE_MUL*v (the path played backwards), harmless
+--   Leaving: seen and off-screen (paths.off), or s > paths.MAX_S
+--   (never came on screen). A cat that leaves scores +1, whatever its mode.
+--   A pickup that leaves is gone; touching one stores it (g.held).
+--   A module may add private fields to m that only it reads.
+--
+-- Path shape (pure, paths.pos): along the travel direction and to its
+-- side (perp = (-dy, dx)):
+--   line   along=s                       side=0
+--   circle along=s + R*sin(s/k)          side=R*(1-cos(s/k))  (loops)
+--   zigzag along=s                       side=triangle wave of s
+--   wavy   along=s                       side=A*sin(s/k)
+--   so flee (s going back) retraces every shape exactly.
+--
+-- Cats (CATS, by the stage that brings them; pat=nil: picked at spawn
+-- from the other four):
+--   1 chonk   line    fat orange tabby          "NOM?"
+--   2 zoomies circle  black, spiral eyes        3 a.m. energy
+--   3 sparky  zigzag  Siamese, lightning tail   too much coffee
+--   4 floof   wavy    grey Persian, surfs       Lady Floofington
+--   5 schrod  random  cat in a box, flickers    Schrodinger
+--
+-- Stages: STAGE_AT = score gates of stages 1..5; past the last one a new
+-- stage every OVERTIME points. stages.of(score) -> n.
+-- stages.params(n) -> {gap=<frames between cat spawns>,
+--   kinds={{cat=<CATS entry>, w=<spawn weight>, v=<px/frame>}, ...}}
+--   Every stage unlocks its cat and speeds up / spawns more of the older
+--   ones; overtime only scales, capped (GAP_MIN, V_MAX).
+--
+-- Pickups: catnip (CATNIP_GAP) and spray (SPRAY_GAP), random frames in
+-- [lo,hi]. A type's timer runs only while that type is neither held nor
+-- on screen. A pickup crosses as a "line" mover at a random angle (not
+-- aimed) at PICK_V. Max one held per type: g.held.catnip / g.held.spray.
+-- A uses catnip: every cat on screen -> "trance" (TRANCE_T); new spawns
+-- are unaffected. B uses spray: every cat on screen (tranced too) ->
+-- "flee".
+--
+-- Module APIs (each module is one global table):
+--   paths.pos(m, s) -> x, y      pure
+--   paths.place(m)               m.x, m.y = paths.pos(m, m.s); sets m.seen
+--   paths.edge()  -> x, y        random point MARGIN px outside an edge
+--   paths.aim(m, tx, ty)         m.dx, m.dy = unit vector from origin
+--   paths.off(m)  -> bool        more than MARGIN px outside the screen
+--   paths.MAX_S                  give-up distance
+--   stages.of(score) -> n, stages.params(n) -> see above
+--   (the mouse module is `player`: `mouse` is TIC-80's own mouse() API)
+--   player.new() -> mo           {x=, y=, face=1|-1}
+--   player.update(mo, inp)       move MOUSE_V px/frame, clamp to screen
+--   player.draw(mo, dead)
+--   cats.update(g)               spawn by g.stage, move, retire (+score)
+--   cats.draw(g)
+--   cats.trance(g), cats.scare(g)   catnip / spray on every cat on screen
+--   cats.hit(g) -> cat|nil       a "run" cat touching the mouse (HIT_CAT)
+--   pickups.update(g)            timers, spawn, move, touch -> g.held
+--   pickups.draw(g)
+--   hud.draw(g)                  score (heartbeat once g.score >= g.best
+--                                and g.best > 0), best, stage, item slots,
+--                                stage-up banner
+--   hud.thump(g) -> bool         true on the frame a heartbeat lands (SFX)
+--   hud.cprint(s, y, c, scale)   centred print
+--   game  (itself a scene)
+--   scenes.title / scenes.over
+--   Scene = {enter=fn(args)|nil, update=fn(), draw=fn()}; core.go(scene, args)
+--
+-- Game state g (owned by game, read by everyone above):
+--   {score=0, best=core.best(), stage=1, t=<frames played>, inp=,
+--    mouse=, cats={}, pickups={}, held={catnip=false, spray=false},
+--    gap=<frames to next cat>, banner=<frames left of "STAGE n!">}
+-- Scene flow: title -> game -> over {score=, best=<before the run>}
+--   -> game (A) or title (B). over saves a new best via core.set_best.
+--
+-- The build concatenates every file into ONE chunk: a module's private
+-- locals live in a `do ... end` block after its global table line (no
+-- leaks between files, Lua's 200-local limit per function).
+--
+-- Sound: SFX_* / MUS_* below; play through core.sfx / core.music.
+-- Each cat meows on SFX_MEOW at its own CATS[i].note.
+-- Assets (meta.assets.lua) build LAST: TIC-80 ends the code at the first
+-- line starting with "-- <", so no other line may start that way.
+-- Drawing: spr(SPR_*) with colour key 0 where a sprite exists,
+-- primitives for the rest; each thing in one small local function.
+-- ===================================================================
+
+W, H = 240, 136
+U, D, L, R, A, B = 0, 1, 2, 3, 4, 5
+MARGIN = 12
+WARN_T, TRANCE_T, FLEE_MUL = 24, 240, 2.5
+MOUSE_V, PICK_V = 1.5, 0.8
+HIT_CAT, HIT_PICK = 9, 11 -- centre distance that counts as a touch
+
+-- ponytail: start values, tuned by playing (plan: deferred to the play-test)
+STAGE_AT = {0, 10, 25, 45, 70}
+OVERTIME = 30
+GAP_MIN, V_MAX = 18, 2.6
+CATNIP_GAP, SPRAY_GAP = {600, 1200}, {900, 1800}
+
+CATS = {
+  {name = "chonk", pat = "line", note = "C-4"},
+  {name = "zoomies", pat = "circle", note = "E-4"},
+  {name = "sparky", pat = "zigzag", note = "A-4"},
+  {name = "floof", pat = "wavy", note = "D-4"},
+  {name = "schrod", pat = nil, note = "F#4"},
+}
+
+SFX_MEOW, SFX_PICK, SFX_TRANCE, SFX_SPRAY, SFX_THUMP, SFX_SQUEAK, SFX_STAGE = 0, 1, 2, 3, 4, 5, 6
+MUS_TITLE, MUS_GAME = 0, 1
+
+-- sprite sheet (ids 256+): 16x16 = 2x2 cells, 8x8 = 1 cell; +2 = 2nd frame
+SPR_MOUSE, SPR_CHONK, SPR_ZOOMIES, SPR_SPARKY = 256, 260, 264, 268 -- 16x16 x2
+SPR_FLOOF, SPR_SCHROD = 288, 292 -- 16x16 x2
+SPR_CATNIP, SPR_SPRAY = 296, 298 -- 16x16
+SPR_BANG, SPR_SPARK, SPR_DROP = 320, 321, 322 -- 8x8
+
+core = {f = 0}
+
+do -- privates scoped: the cart is one chunk (200-local limit, no leaks)
+
+--- Reads the gamepad for this frame (8-dir hold, A/B just pressed).
+--- @within core
+--- @return table Input table with dx, dy, ap, bp and any.
+function core.input()
+  local ap, bp = btnp(A), btnp(B)
+  return {
+    dx = (btn(R) and 1 or 0) - (btn(L) and 1 or 0),
+    dy = (btn(D) and 1 or 0) - (btn(U) and 1 or 0),
+    ap = ap, bp = bp, any = ap or bp,
+  }
+end
+
+--- Clamps a value to a range.
+--- @within core
+--- @param v number The value.<br/>
+--- @param lo number Lower bound.<br/>
+--- @param hi number Upper bound.<br/>
+--- @return number v limited to lo..hi.
+function core.clamp(v, lo, hi)
+  return math.max(lo, math.min(hi, v))
+end
+
+--- Tests whether two centres are closer than r.
+--- @within core
+--- @param a table Anything with x, y.<br/>
+--- @param b table Anything with x, y.<br/>
+--- @param r number Touch distance.<br/>
+--- @return boolean True when they touch.
+function core.near(a, b, r)
+  local dx, dy = a.x - b.x, a.y - b.y
+  return dx * dx + dy * dy < r * r
+end
+
+--- The saved best score (pmem slot 0).
+--- @within core
+--- @return number The best score so far, 0 on a fresh cart.
+function core.best()
+  return pmem(0)
+end
+
+--- Saves a new best score (pmem slot 0).
+--- @within core
+--- @param n number The score.<br/>
+function core.set_best(n)
+  pmem(0, n)
+end
+
+-- sfx on channel 3 (music keeps 0..2); nil note = the sfx's own note
+--- Plays a sound effect on channel 3.
+--- @within core
+--- @param id number SFX id (one of the SFX_* constants).<br/>
+--- @param[opt] dur number Duration in frames (default 30).<br/>
+--- @param[opt] note string Note like "C-4"; nil plays the sfx's own note.<br/>
+function core.sfx(id, dur, note)
+  sfx(id, note, dur or 30, 3)
+end
+
+--- Starts a music track, or stops the music when id is nil.
+--- @within core
+--- @param[opt] id number Track id (one of the MUS_* constants); nil stops the music.<br/>
+--- @param[opt] tempo number Tempo override (the game track speeds up per stage).<br/>
+function core.music(id, tempo)
+  if id then music(id, -1, -1, true, false, tempo or -1) else music() end
+end
+
+--- Switches to a scene and calls its enter function, if any.
+--- @within core
+--- @param scene table The scene table (enter, update, draw).<br/>
+--- @param[opt] args table Arguments for the scene's enter (default empty table).<br/>
+function core.go(scene, args)
+  core.scene = scene
+  if scene.enter then scene.enter(args or {}) end
+end
+
+--- Advances the frame counter and runs the current scene's update and draw.
+--- @within core
+function core.tick()
+  core.f = core.f + 1
+  core.scene.update()
+  core.scene.draw()
+end
+end

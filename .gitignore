@@ -1,0 +1,9 @@
+cat-astrophe.lua
+cat-astrophe.original.lua
+cat-astrophe*.tic
+cat-astrophe*.html.zip
+cat-astrophe-*.zip
+minify.lua
+dist/
+docs/
+.local/

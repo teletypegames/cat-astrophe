@@ -1,0 +1,9 @@
+-- title:   Cat-astrophe
+-- name:    cat-astrophe
+-- author:  Teletype Games
+-- desc:    A mouse dodges ever stranger cats. Catnip and a spray bottle help. A little.
+-- site:    https://git.teletypegames.org/games/cat-astrophe
+-- repo:    https://git.teletypegames.org/games/cat-astrophe
+-- license: MIT License
+-- version: 0.1.0
+-- script:  lua

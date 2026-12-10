@@ -1,0 +1,42 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "warpengine",
+      "target": "build",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "lint",
+      "type": "warpengine",
+      "target": "lint"
+    },
+    {
+      "label": "export assets",
+      "type": "warpengine",
+      "target": "export_assets"
+    },
+    {
+      "label": "run (TIC-80)",
+      "detail": "Runs the build in TIC-80 on this computer: needs a local tic80, does not run in the dev container",
+      "type": "warpengine",
+      "target": "run",
+      "host": true
+    },
+    {
+      "label": "dev image",
+      "detail": "Builds the dev container image locally from .devcontainer/Dockerfile",
+      "type": "warpengine",
+      "action": "devImage",
+      "problemMatcher": []
+    },
+    {
+      "label": "play",
+      "detail": "Builds and plays the game in the host's web runtime (TIC-80)",
+      "type": "warpengine",
+      "action": "play",
+      "problemMatcher": []
+    }
+  ]
+}
