@@ -78,6 +78,15 @@ end
 --- @within hud
 --- @param g table The game state.<br/>
 function hud.draw(g)
+  if g.beat then -- the screen's edge throbs red with the heart
+    local since = g.beat_p - g.beat
+    if since < 6 then
+      rectb(0, 0, W, H, 2)
+      rectb(1, 1, W - 2, H - 2, 2)
+    elseif since >= DUB and since < DUB + 4 then
+      rectb(0, 0, W, H, 2)
+    end
+  end
   slot(1, "A", SPR_CATNIP_S, g.held.catnip)
   slot(20, "B", SPR_SPRAY_S, g.held.spray)
   shadow("SCORE", 2, 1, 12)

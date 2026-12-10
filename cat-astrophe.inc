@@ -6,6 +6,7 @@ player.lua
 cats.lua
 pickups.lua
 hud.lua
+room.lua
 game.lua
 scenes.lua
 main.lua

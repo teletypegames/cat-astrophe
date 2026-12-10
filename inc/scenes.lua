@@ -18,59 +18,107 @@ local QUIPS = {
 }
 local INPUT_T = 30 -- frames before a menu takes input (no mashed-through screens)
 
--- the mouse runs from the whole cast along the bottom of the title
-local PARADE = {
-  {SPR_MOUSE, 5}, {SPR_CHONK, 10}, {SPR_ZOOMIES, 5},
-  {SPR_SPARKY, 6}, {SPR_FLOOF, 12}, {SPR_SCHROD, 8},
+-- the title is a little scene: a dark room, a big cat's eyes in the dark, one cat on
+-- patrol along the floor, and the mouse peeking out of its hole (ducking when the cat is close)
+local PATROL = { -- sprite, frames per step, px per frame
+  {SPR_CHONK, 10, 0.5}, {SPR_ZOOMIES, 5, 1.4}, {SPR_SPARKY, 6, 1.0},
+  {SPR_FLOOF, 12, 0.4}, {SPR_SCHROD, 8, 0.7},
 }
+local HOLE_X, FLOOR_Y = 200, 104
+local EYES = {92, 148}
+local EYE_Y = 50
 
-local function parade(y)
-  local span = W + 40
-  local head = (core.f * 0.8) % span
-  for i, p in ipairs(PARADE) do
-    local gap = i == 1 and 0 or 18 + (i - 1) * 22 -- a head start for the mouse
-    local x = math.floor((head - gap) % span) - 20
-    spr(p[1] + (core.f // p[2]) % 2 * 2, x, y, 0, 1, 0, 0, 2, 2)
+local function wall()
+  cls(8)
+  for x = 8, W, 16 do line(x, 0, x, 99, 1) end -- wallpaper
+  rect(0, 100, W, 4, 15) -- skirting board
+  line(0, 100, W, 100, 13)
+  room.floor(FLOOR_Y)
+end
+
+local function eyes(tx)
+  local closed = core.f % 200 < 6
+  for _, ex in ipairs(EYES) do
+    if closed then
+      line(ex - 16, EYE_Y, ex + 16, EYE_Y, 5)
+    else
+      elli(ex, EYE_Y, 16, 9, 5)
+      ellib(ex, EYE_Y, 16, 9, 6)
+      local dx = core.clamp((tx - ex) // 12, -9, 9)
+      elli(ex + dx, EYE_Y, 2, math.floor(8 * math.sqrt(1 - (dx / 16) ^ 2)), 0) -- slit pupil
+      pix(ex + dx + 2, EYE_Y - 4, 12)
+    end
   end
 end
 
-local function floor()
-  cls(8)
-  rect(0, 110, W, 26, 7)
-  line(0, 110, W, 110, 6)
+local function letters()
+  local s = "CAT-ASTROPHE"
+  local x = (W - print(s, 0, -99, 0, false, 2)) // 2
+  for i = 1, #s do
+    local ch = s:sub(i, i)
+    local y = 6 + math.floor(2 * math.sin(core.f / 7 + i * 0.7) + 0.5)
+    local c = i <= 3 and 3 or ch == "-" and 2 or 12
+    print(ch, x + 2, y + 2, 1, false, 2)
+    print(ch, x, y, c, false, 2)
+    x = x + print(ch, 0, -99, 0, false, 2)
+  end
+end
+
+local function hole(near)
+  circ(HOLE_X, 88, 10, 0)
+  rect(HOLE_X - 10, 88, 21, 12, 0)
+  if near then -- hiding: just the eyes, and a squeak of alarm
+    local shut = core.f % 50 < 4
+    if not shut then
+      pix(HOLE_X - 3, 92, 12)
+      pix(HOLE_X + 1, 92, 12)
+    end
+    print("!", HOLE_X - 1, 68, 2)
+  else
+    spr(SPR_MOUSE + (core.f // 40) % 2 * 2, HOLE_X - 9, 84, 0, 1, 1, 0, 2, 2)
+  end
 end
 
 scenes.title = {}
 
---- Starts the title music.
+--- Starts the title music and the patrol.
 --- @within scenes
 function scenes.title.enter()
-  scenes.title.t = 0
+  local t = scenes.title
+  t.t, t.cat, t.x, t.dir = 0, 1, -20, 1
   core.music(MUS_TITLE)
 end
 
---- A or B starts a run.
+--- Moves the patrolling cat (a new one each pass, turning at the ends); A or B starts a run.
 --- @within scenes
 function scenes.title.update()
-  scenes.title.t = scenes.title.t + 1
-  if scenes.title.t > INPUT_T and core.input().any then core.go(game) end
+  local t = scenes.title
+  t.t = t.t + 1
+  t.x = t.x + t.dir * PATROL[t.cat][3]
+  if t.x > W + 20 or t.x < -36 then
+    t.dir, t.cat = -t.dir, t.cat % #PATROL + 1
+  end
+  if t.t > INPUT_T and core.input().any then core.go(game) end
 end
 
---- Title, best score, controls, the chase.
+--- The room, the eyes, the title, the controls, the patrol and the mouse in its hole.
 --- @within scenes
 function scenes.title.draw()
-  floor()
-  local bob = (core.f // 20) % 2
-  hud.cprint("CAT-ASTROPHE", 12 + bob, 4, 2)
-  hud.cprint("a mouse, a cheese hat, too many cats", 32, 13)
+  local t = scenes.title
+  local p = PATROL[t.cat]
+  wall()
+  eyes(t.x + 8)
+  letters()
+  hud.cprint("a mouse, a cheese hat, too many cats", 24, 13)
   local best = core.best()
-  if best > 0 then hud.cprint("BEST " .. best, 46, 12) end
-  spr(SPR_CATNIP_S, 54, 62, 0)
-  print("A  catnip: cats trance out", 66, 63, 12)
-  spr(SPR_SPRAY_S, 54, 74, 0)
-  print("B  spray: cats run away", 66, 75, 12)
-  if (core.f // 30) % 2 == 0 then hud.cprint("press A to run", 92, 4) end
-  parade(112)
+  if best > 0 then hud.cprint("BEST " .. best, 64, 12) end
+  spr(SPR_CATNIP_S, 62, 74, 0)
+  print("A catnip", 72, 75, 12)
+  spr(SPR_SPRAY_S, 122, 74, 0)
+  print("B spray", 132, 75, 12)
+  if (core.f // 30) % 2 == 0 then hud.cprint("press A to run", 88, 4) end
+  hole(math.abs(t.x + 8 - HOLE_X) < 50)
+  spr(p[1] + (core.f // p[2]) % 2 * 2, math.floor(t.x), FLOOR_Y + 4, 0, 1, t.dir < 0 and 1 or 0, 0, 2, 2)
 end
 
 scenes.over = {}

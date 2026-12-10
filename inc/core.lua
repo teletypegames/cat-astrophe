@@ -105,6 +105,11 @@
 --   pickups.spawn(g, kind)       one pickup now (pickups.update calls it)
 --   pickups.update(g)            timers, spawn, move, touch -> g.held
 --   pickups.draw(g)
+--   room.floor(top, shimmer)     the tiled floor (map) from screen y top
+--   room.draw(g)                 floor, props, paw prints (g.prints, made
+--                                by cats: one every 16 frames per walking
+--                                cat, max 48); the hatching shimmers
+--                                while any cat is tranced
 --   core.pal(fn|nil)             palette map for the next draws: colour
 --                                c draws as fn(c); nil = back to normal
 --   hud.draw(g)                  score (heartbeat once g.score >= g.best
@@ -121,7 +126,7 @@
 --
 -- Game state g (owned by game, read by everyone above):
 --   {score=0, best=core.best(), stage=1, t=<frames played>, inp=,
---    mouse=, cats={}, pickups={}, held={catnip=false, spray=false},
+--    mouse=, cats={}, pickups={}, prints={}, held={catnip=false, spray=false},
 --    gap=<frames to next cat>, banner=<frames left of "STAGE n!">,
 --    dead=<nil, or frames left of the death freeze before "over">,
 --    ptimer=, burst=<nil or {kind="catnip"|"spray", t=<frames left>}>,
@@ -181,6 +186,7 @@ SPR_MOUSE_DEAD = 302 -- 16x16: squashed, the cheese knocked off
 SPR_CATNIP, SPR_SPRAY = 296, 298 -- 16x16: a grass tuft, a spray bottle
 SPR_BANG, SPR_SPARK, SPR_DROP = 320, 321, 322 -- 8x8
 SPR_CATNIP_S, SPR_SPRAY_S = 323, 324 -- 8x8 HUD item icons
+TILE_FLOOR, TILE_HATCH = 1, 2 -- 8x8 background tiles: plain and hatched linoleum
 
 core = {f = 0}
 

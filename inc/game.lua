@@ -17,7 +17,7 @@ end
 --- @within game
 function game.enter()
   g = {score = 0, best = core.best(), stage = 1, t = 0, mouse = player.new(),
-    cats = {}, pickups = {}, held = {catnip = false, spray = false},
+    cats = {}, pickups = {}, prints = {}, held = {catnip = false, spray = false},
     gap = 60, banner = BANNER_T}
   pickups.reset(g)
   game.g = g
@@ -72,12 +72,6 @@ function game.update()
   end
 end
 
-local function floor()
-  cls(7) -- teal kitchen lino
-  for x = 0, W, 24 do line(x, 0, x, H, 6) end
-  for y = 0, H, 24 do line(0, y, W, y, 6) end
-end
-
 -- the use of an item: a ring out of the mouse (rainbow catnip wave, a spray of droplets)
 local function burst()
   local b = g.burst
@@ -93,10 +87,10 @@ local function burst()
   end
 end
 
---- Draws the floor, the pickups, the cats, the mouse, the item burst and the HUD.
+--- Draws the room, the pickups, the cats, the mouse, the item burst and the HUD.
 --- @within game
 function game.draw()
-  floor()
+  room.draw(g)
   pickups.draw(g)
   cats.draw(g)
   player.draw(g.mouse, g.dead ~= nil)

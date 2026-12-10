@@ -31,6 +31,16 @@ function cats.spawn(g)
   core.sfx(SFX_MEOW, 30, k.cat.note)
 end
 
+-- a paw print every PRINT_EVERY frames, left and right of the path in turn
+local PRINT_EVERY, PRINTS_MAX = 16, 48
+local function pawprint(g, m)
+  m.pt = (m.pt or 0) + 1
+  if m.pt % PRINT_EVERY ~= 0 then return end
+  local side = (m.pt // PRINT_EVERY) % 2 * 4 - 2
+  g.prints[#g.prints + 1] = {x = math.floor(m.x - m.dy * side), y = math.floor(m.y + 5 + m.dx * side), t = core.f}
+  if #g.prints > PRINTS_MAX then table.remove(g.prints, 1) end
+end
+
 --- Spawns on the stage's clock, moves every cat by its mode, retires the gone ones (+1 score each).
 --- @within cats
 --- @param g table The game state.<br/>
@@ -52,6 +62,7 @@ function cats.update(g)
       m.t = math.max(0, m.t - 1)
     end
     paths.place(m)
+    if m.seen and (m.mode == "run" or m.mode == "flee") then pawprint(g, m) end
     if (m.seen and paths.off(m)) or (m.mode == "flee" and m.s <= 0) or m.s > paths.MAX_S then
       table.remove(g.cats, i)
       g.score = g.score + 1

@@ -4,7 +4,7 @@ local stub = dofile("tests/tic_stub.lua")
 stub.load("core.lua", "paths.lua", "stages.lua", "player.lua", "cats.lua", "pickups.lua")
 
 local function state()
-  local g = {score = 0, stage = 1, mouse = player.new(), cats = {}, pickups = {},
+  local g = {score = 0, stage = 1, mouse = player.new(), cats = {}, pickups = {}, prints = {},
     held = {catnip = false, spray = false}, gap = 1e9}
   pickups.reset(g)
   return g
