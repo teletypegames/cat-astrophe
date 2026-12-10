@@ -86,7 +86,9 @@ function scenes.title.update()
     t.x = t.x + TIPTOE
     if t.x >= HOLE_X - 8 then t.home = HOME_T end
   end
-  if t.t > INPUT_T and core.input().any then core.go(scenes.intro) end
+  local inp = core.input()
+  if t.t > INPUT_T and inp.ap then core.go(scenes.intro) end
+  if t.t > INPUT_T and inp.bp then core.go(scenes.credits) end
 end
 
 --- The room, the eyes on the mouse, the title, the question, the best score, the mouse.
@@ -99,7 +101,7 @@ function scenes.title.draw()
   hud.cprint("steal the treat, or be the treat", 26, 13)
   local best = core.best()
   if best > 0 then hud.cprint("BEST " .. best, 68, 12) end
-  if (math.floor(core.f / 30)) % 2 == 0 then hud.cprint("press A", 82, 4) end
+  if math.floor(core.f / 30) % 2 == 0 then hud.cprint("A: play   B: credits", 82, 4) end
   if t.home == 0 then spr(SPR_MOUSE + (math.floor(core.f / 10)) % 2 * 2, math.floor(t.x), 88, KEY, 1, 0, 0, 2, 2) end
 end
 
@@ -138,6 +140,11 @@ function scenes.intro.draw()
   end
   if scenes.intro.t > INPUT_T and (math.floor(core.f / 30)) % 2 == 0 then hud.cprint("press A to start", 124, 4) end
 end
+
+-- the TTG logo at boot, and the credits (title B)
+local function any_button() return core.input().any end
+scenes.splash = ttg.screen({wait = 150, skip = any_button, after = function() return scenes.title end})
+scenes.credits = ttg.screen({text = "A Teletype Games", skip = any_button, after = function() return scenes.title end})
 
 scenes.over = {}
 

@@ -8,6 +8,7 @@ pickups.lua
 hud.lua
 room.lua
 game.lua
+ttg.lua
 scenes.lua
 main.lua
 meta/meta.assets.lua

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-10
+
+- The Teletype Games logo at boot (a button skips it) and a credits screen (B on the title)
+
 ## 1.0.0 — 2026-12-10
 
 - First release: a one-player TIC-80 arcade game. An upright mouse, cheese held overhead, dodges six kinds of cat from every edge: Chonk, Boing, Zoomies, Sparky, Lady Floofington and Schrodinger, each with its own path and look, flagged by a hazard sign before they appear

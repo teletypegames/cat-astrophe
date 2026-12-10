@@ -6,7 +6,7 @@
 function TIC()
   if not core.scene then
     math.randomseed(tstamp())
-    core.go(scenes.title)
+    core.go(scenes.splash)
   end
   core.tick()
 end

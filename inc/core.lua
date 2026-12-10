@@ -135,7 +135,11 @@
 --                                centred at x,y (t = frames left)
 --   hud.cprint(s, y, c, scale)   centred print
 --   game  (itself a scene)
---   scenes.title / scenes.intro / scenes.over
+--   scenes.splash / scenes.title / scenes.intro / scenes.credits / scenes.over
+--   ttg.logo(x, y), ttg.screen{text=, wait=, skip=, after=}   the TTG logo
+--                                (background tiles 16..236, map RAM from
+--                                30,0) and logo screens (inc/ttg.lua, the
+--                                same file in every TTG TIC-80 game)
 --   Scene = {enter=fn(args)|nil, update=fn(), draw=fn()}; core.go(scene, args)
 --
 -- Game state g (owned by game, read by everyone above):
@@ -146,8 +150,10 @@
 --    ptimer=, burst=<nil or {kind="catnip"|"spray", t=<frames left>}>,
 --    killer=<the cat that caught the mouse>, beat=, beat_p= (owned by hud)}
 --   game.g is the current g (tests read it).
--- Scene flow: title -> intro (how to play) -> game -> over {score=,
---   best=<before the run>, stage=} -> game (A, no intro) or title (B). over saves a new best via core.set_best.
+-- Scene flow: splash (TTG logo, ~2.5 s, a button skips) -> title;
+--   title -A-> intro (how to play) -> game -> over {score=, best=<before
+--   the run>, stage=} -> game (A, no intro) or title (B);
+--   title -B-> credits -> title. over saves a new best via core.set_best.
 --
 -- Lua 5.1 syntax only: the release pipeline minifies with a Lua 5.1 parser,
 -- so no // (math.floor(a / b) instead), no bitwise operators, no goto.

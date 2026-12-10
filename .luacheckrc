@@ -2,7 +2,7 @@ std = "lua53"
 -- the contract's globals (inc/core.lua header): nothing else may be global
 globals = {
   "TIC", "BOOT", "SCN", "BDR", "OVR", "MENU",
-  "core", "paths", "stages", "player", "cats", "pickups", "hud", "room", "game", "scenes",
+  "core", "paths", "stages", "player", "cats", "pickups", "hud", "room", "game", "ttg", "scenes",
   "W", "H", "KEY", "U", "D", "L", "R", "A", "B", "MARGIN", "OUT", "DEAD_T",
   "WARN_T", "TRANCE_T", "FLEE_MUL", "MOUSE_V", "PICK_V", "HIT_CAT", "HIT_PICK",
   "STAGE_AT", "OVERTIME", "RATE0", "RATE_UP", "V0", "V_UP", "GAP_MIN", "V_MAX", "MAX_CATS", "CATNIP_GAP", "SPRAY_GAP", "CATS",

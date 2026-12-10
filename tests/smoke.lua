@@ -62,7 +62,16 @@ end
 
 math.randomseed(7)
 wait(10)
-assert(core.scene == scenes.title, "did not boot into the title")
+assert(core.scene == scenes.splash, "did not boot into the TTG splash")
+wait(150)
+assert(core.scene == scenes.title, "the splash did not give way to the title")
+-- credits and back
+wait(30)
+press(B)
+assert(core.scene == scenes.credits, "B on the title did not open the credits")
+wait(30)
+press(A)
+assert(core.scene == scenes.title, "the credits did not go back to the title")
 start()
 local best = 0
 for i = 1, 6 do
