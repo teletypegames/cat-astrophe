@@ -33,15 +33,17 @@
 --    v=        px per frame (the stage's speed)
 --    x=,y=     current centre, set by paths.place(m) after s changes
 --    mode="warn"|"run"|"trance"|"flee"
---    t=        frames left in "warn" / "trance"
+--    t=        frames left in "warn" / "trance" / the "HSSS!" of "flee"
 --    seen=false  true once it has been on screen}
 --   "warn"   : not moving yet; an "!" shows on the edge (WARN_T frames)
 --   "run"    : s += v; deadly to the mouse (cats only)
 --   "trance" : catnip; s frozen for TRANCE_T, harmless, then "run" again
 --   "flee"   : spray; s -= FLEE_MUL*v (the path played backwards), harmless
---   Leaving: seen and paths.off(m) (a fleeing cat back at its origin
---   too), or s > paths.MAX_S (never came on screen). A cat that leaves
---   scores +1, whatever its mode.
+--   A cat has ARRIVED once it is past "warn"; catnip and spray act on the
+--   arrived ones only (the warning ones are not here yet).
+--   Leaving: seen and paths.off(m), a fleeing cat back at s=0, or
+--   s > paths.MAX_S (never came on screen). A cat that leaves scores +1,
+--   whatever its mode.
 --   A pickup that leaves is gone; touching one stores it (g.held).
 --   A module may add private fields to m that only it reads.
 --
@@ -75,10 +77,12 @@
 -- Pickups: catnip (CATNIP_GAP) and spray (SPRAY_GAP), random frames in
 -- [lo,hi]. A type's timer runs only while that type is neither held nor
 -- on screen. A pickup crosses as a "line" mover at a random angle (not
--- aimed) at PICK_V. Max one held per type: g.held.catnip / g.held.spray.
--- A uses catnip: every cat on screen -> "trance" (TRANCE_T); new spawns
--- are unaffected. B uses spray: every cat on screen (tranced too) ->
--- "flee".
+-- aimed: through a random point of the middle) at PICK_V. Max one held
+-- per type: g.held.catnip / g.held.spray. g.ptimer = {catnip=, spray=}
+-- frames to the next one, owned by pickups (pickups.reset(g) at start).
+-- A uses catnip: every arrived running cat -> "trance" (TRANCE_T); new
+-- spawns are unaffected. B uses spray: every arrived cat (tranced too)
+-- -> "flee". The game draws the use as an expanding ring (g.burst).
 --
 -- Module APIs (each module is one global table):
 --   paths.pos(m, s) -> x, y      pure
@@ -95,10 +99,14 @@
 --   player.draw(mo, dead)
 --   cats.update(g)               spawn by g.stage, move, retire (+score)
 --   cats.draw(g)
---   cats.trance(g), cats.scare(g)   catnip / spray on every cat on screen
+--   cats.trance(g), cats.scare(g)   catnip / spray on every arrived cat
 --   cats.hit(g) -> cat|nil       a "run" cat touching the mouse (HIT_CAT)
+--   pickups.reset(g)             fresh timers in g.ptimer
+--   pickups.spawn(g, kind)       one pickup now (pickups.update calls it)
 --   pickups.update(g)            timers, spawn, move, touch -> g.held
 --   pickups.draw(g)
+--   core.pal(fn|nil)             palette map for the next draws: colour
+--                                c draws as fn(c); nil = back to normal
 --   hud.draw(g)                  score (heartbeat once g.score >= g.best
 --                                and g.best > 0), best, stage, item slots,
 --                                stage-up banner
@@ -112,7 +120,8 @@
 --   {score=0, best=core.best(), stage=1, t=<frames played>, inp=,
 --    mouse=, cats={}, pickups={}, held={catnip=false, spray=false},
 --    gap=<frames to next cat>, banner=<frames left of "STAGE n!">,
---    dead=<nil, or frames left of the death freeze before "over">}
+--    dead=<nil, or frames left of the death freeze before "over">,
+--    ptimer=, burst=<nil or {kind="catnip"|"spray", t=<frames left>}>}
 --   game.g is the current g (tests read it).
 -- Scene flow: title -> game -> over {score=, best=<before the run>}
 --   -> game (A) or title (B). over saves a new best via core.set_best.
@@ -200,6 +209,13 @@ end
 function core.near(a, b, r)
   local dx, dy = a.x - b.x, a.y - b.y
   return dx * dx + dy * dy < r * r
+end
+
+--- Sets the palette map (RAM 0x3FF0, one nibble per colour) for the draws that follow.
+--- @within core
+--- @param[opt] fn function Colour c draws as fn(c); nil maps every colour to itself.<br/>
+function core.pal(fn)
+  for c = 0, 15 do poke4(0x3FF0 * 2 + c, fn and fn(c) or c) end
 end
 
 --- The saved best score (pmem slot 0).

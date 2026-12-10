@@ -26,6 +26,7 @@ local function mash()
   local h = {}
   if math.random() < 0.8 then h[math.random(U, R)] = true end
   if math.random() < 0.4 then h[math.random(U, R)] = true end
+  if math.random() < 0.1 then h[math.random(A, B)] = true end
   return h
 end
 
@@ -64,15 +65,19 @@ local hit = cats.hit
 cats.hit = function() end
 wait(30)
 press(A)
-local kinds, most = {}, 0
-for _ = 1, 60 * 60 * 6 do
+local kinds, most, seen = {}, 0, {}
+for f = 1, 60 * 60 * 6 do
+  if f % 600 == 300 then game.g.held.catnip = true; press(A) end
+  if f % 600 == 0 then game.g.held.spray = true; press(B) end
   frame()
   most = math.max(most, #game.g.cats)
+  for _, m in ipairs(game.g.cats) do seen[m.mode] = true end
   for _, m in ipairs(game.g.cats) do kinds[m.kind] = true end
 end
 local g = game.g
 assert(g.stage >= 6, "stage " .. g.stage .. " after 6 min (score " .. g.score .. ")")
 for _, c in ipairs(CATS) do assert(kinds[c.name], c.name .. " never spawned") end
+assert(seen.trance and seen.flee, "no trance or no flee in the untouchable run")
 assert(most == MAX_CATS, "most cats at once: " .. most .. ", want the cap " .. MAX_CATS)
 cats.hit = hit
 

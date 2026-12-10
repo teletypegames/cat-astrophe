@@ -49,9 +49,10 @@ function cats.update(g)
       m.s = m.s + m.v
     elseif m.mode == "flee" then
       m.s = math.max(0, m.s - FLEE_MUL * m.v)
+      m.t = math.max(0, m.t - 1)
     end
     paths.place(m)
-    if (m.seen and paths.off(m)) or m.s > paths.MAX_S then
+    if (m.seen and paths.off(m)) or (m.mode == "flee" and m.s <= 0) or m.s > paths.MAX_S then
       table.remove(g.cats, i)
       g.score = g.score + 1
     end
@@ -68,18 +69,61 @@ function cats.hit(g)
   end
 end
 
+--- Catnip: every arrived running (or already tranced) cat freezes for TRANCE_T, harmless.
+--- @within cats
+--- @param g table The game state.<br/>
+function cats.trance(g)
+  for _, m in ipairs(g.cats) do
+    if m.mode == "run" or m.mode == "trance" then m.mode, m.t = "trance", TRANCE_T end
+  end
+end
+
+--- Spray: every arrived cat, tranced ones too, flees back along its own path.
+--- @within cats
+--- @param g table The game state.<br/>
+function cats.scare(g)
+  for _, m in ipairs(g.cats) do
+    if m.mode ~= "warn" then m.mode, m.t = "flee", 40 end
+  end
+end
+
 -- sprite and frames per walk step (lazy Floof ambles, Zoomies scrambles)
 local LOOK = {
   chonk = {SPR_CHONK, 10}, zoomies = {SPR_ZOOMIES, 5}, sparky = {SPR_SPARKY, 6},
   floof = {SPR_FLOOF, 12}, schrod = {SPR_SCHROD, 8},
 }
+local RAINBOW = {2, 3, 4, 5, 11, 10, 9, 1}
 
 local function draw_cat(m)
   local look = LOOK[m.kind]
-  local id = look[1] + (core.f // look[2]) % 2 * 2
-  if m.kind == "schrod" and (core.f // 3) % 3 == 0 then id = SPR_SCHROD_EMPTY end -- there. Mostly.
   local x, y = math.floor(m.x) - 8, math.floor(m.y) - 8
-  spr(id, x, y, 0, 1, m.dx < 0 and 1 or 0, 0, 2, 2)
+  local flip = m.dx < 0 and 1 or 0
+  local step = look[2]
+  if m.mode == "flee" then flip, step = 1 - flip, 3 end -- backwards, scrambling
+  local id = look[1] + (core.f // step) % 2 * 2
+  if m.kind == "schrod" and (core.f // 3) % 3 == 0 then id = SPR_SCHROD_EMPTY end -- there. Mostly.
+
+  if m.mode == "trance" then
+    local ph = math.floor(m.ox + m.oy) -- each cat trips on its own beat
+    id = look[1] -- too blissed out to walk
+    x = x + math.floor(2 * math.sin(core.f / 8 + ph) + 0.5)
+    y = y + math.floor(math.sin(core.f / 5 + ph) + 0.5)
+    core.pal(function(c) return c == 0 and 0 or RAINBOW[(c + core.f // 4 + ph) % #RAINBOW + 1] end)
+    spr(id, x, y, 0, 1, flip, 0, 2, 2)
+    core.pal()
+    if (core.f // 40 + ph) % 3 == 0 then print("mrrrow~", x - 4, y - 7, RAINBOW[(core.f // 3) % #RAINBOW + 1], false, 1, true) end
+    return
+  end
+  if m.mode == "flee" then
+    x = x + (core.f % 2) -- shaking
+    core.pal(function(c) return c == 0 and 0 or 12 end) -- bristled: a white fuzz around it
+    for _, o in ipairs({{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) do spr(id, x + o[1], y + o[2], 0, 1, flip, 0, 2, 2) end
+    core.pal()
+    spr(id, x, y, 0, 1, flip, 0, 2, 2)
+    if m.t > 0 then print("HSSS!", x, y - 7, 2, false, 1, true) end
+    return
+  end
+  spr(id, x, y, 0, 1, flip, 0, 2, 2)
   if m.kind == "chonk" and (core.f // 90) % 3 == 0 then print("NOM?", x, y - 7, 12, false, 1, true) end
 end
 
