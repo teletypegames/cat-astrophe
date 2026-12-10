@@ -171,8 +171,9 @@ SPR_MOUSE, SPR_CHONK, SPR_ZOOMIES, SPR_SPARKY = 256, 260, 264, 268 -- 16x16 x2
 SPR_FLOOF, SPR_SCHROD = 288, 292 -- 16x16 x2
 SPR_SCHROD_EMPTY = 300 -- 16x16: the box with nobody in it (the flicker)
 SPR_MOUSE_DEAD = 302 -- 16x16: squashed, the cheese knocked off
-SPR_CATNIP, SPR_SPRAY = 296, 298 -- 16x16
+SPR_CATNIP, SPR_SPRAY = 296, 298 -- 16x16: a grass tuft, a spray bottle
 SPR_BANG, SPR_SPARK, SPR_DROP = 320, 321, 322 -- 8x8
+SPR_CATNIP_S, SPR_SPRAY_S = 323, 324 -- 8x8 HUD item icons
 
 core = {f = 0}
 

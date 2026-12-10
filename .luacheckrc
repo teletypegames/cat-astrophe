@@ -9,7 +9,7 @@ globals = {
   "SFX_MEOW", "SFX_PICK", "SFX_TRANCE", "SFX_SPRAY", "SFX_THUMP", "SFX_SQUEAK", "SFX_STAGE",
   "MUS_TITLE", "MUS_GAME",
   "SPR_MOUSE", "SPR_CHONK", "SPR_ZOOMIES", "SPR_SPARKY", "SPR_FLOOF", "SPR_SCHROD", "SPR_SCHROD_EMPTY", "SPR_MOUSE_DEAD",
-  "SPR_CATNIP", "SPR_SPRAY", "SPR_BANG", "SPR_SPARK", "SPR_DROP",
+  "SPR_CATNIP", "SPR_SPRAY", "SPR_CATNIP_S", "SPR_SPRAY_S", "SPR_BANG", "SPR_SPARK", "SPR_DROP",
 }
 read_globals = {
   "btn", "btnp", "circ", "circb", "clip", "cls", "elli", "ellib", "exit", "fget", "font", "fset",
