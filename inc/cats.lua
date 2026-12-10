@@ -128,22 +128,22 @@ local function draw_cat(m)
     id = look[1] -- too blissed out to walk
     x = x + math.floor(2 * math.sin(core.f / 8 + ph) + 0.5)
     y = y + math.floor(math.sin(core.f / 5 + ph) + 0.5)
-    core.pal(function(c) return c == 0 and 0 or RAINBOW[(c + core.f // 4 + ph) % #RAINBOW + 1] end)
-    spr(id, x, y, 0, 1, flip, 0, 2, 2)
+    core.pal(function(c) return (c == KEY or c == 0) and c or RAINBOW[(c + core.f // 4 + ph) % #RAINBOW + 1] end)
+    spr(id, x, y, KEY, 1, flip, 0, 2, 2)
     core.pal()
     if (core.f // 40 + ph) % 3 == 0 then print("mrrrow~", x - 4, y - 7, RAINBOW[(core.f // 3) % #RAINBOW + 1], false, 1, true) end
     return
   end
   if m.mode == "flee" then
     x = x + (core.f % 2) -- shaking
-    core.pal(function(c) return c == 0 and 0 or 12 end) -- bristled: a white fuzz around it
-    for _, o in ipairs({{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) do spr(id, x + o[1], y + o[2], 0, 1, flip, 0, 2, 2) end
+    core.pal(function(c) return c == KEY and KEY or 12 end) -- bristled: a white fuzz around it
+    for _, o in ipairs({{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) do spr(id, x + o[1], y + o[2], KEY, 1, flip, 0, 2, 2) end
     core.pal()
-    spr(id, x, y, 0, 1, flip, 0, 2, 2)
+    spr(id, x, y, KEY, 1, flip, 0, 2, 2)
     if m.t > 0 then print("HSSS!", x, y - 7, 2, false, 1, true) end
     return
   end
-  spr(id, x, y, 0, 1, flip, 0, 2, 2)
+  spr(id, x, y, KEY, 1, flip, 0, 2, 2)
   if m.kind == "chonk" and (core.f // 90) % 3 == 0 then print("NOM?", x, y - 7, 12, false, 1, true) end
 end
 

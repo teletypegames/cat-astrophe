@@ -29,8 +29,8 @@ end
 local function slot(x, key, id, held)
   rect(x, H - 13, 12, 12, 0)
   rectb(x, H - 13, 12, 12, held and 4 or 15)
-  if not held then core.pal(function(c) return c == 0 and 0 or 15 end) end
-  spr(id, x + 2, H - 11, 0)
+  if not held then core.pal(function(c) return c == KEY and KEY or 15 end) end
+  spr(id, x + 2, H - 11, KEY)
   core.pal()
   print(key, x + 13, H - 7, held and 4 or 15, false, 1, true)
 end

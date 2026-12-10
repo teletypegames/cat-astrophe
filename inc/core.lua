@@ -160,11 +160,14 @@
 -- CATS[i].note.
 -- Assets (meta.assets.lua) build LAST: TIC-80 ends the code at the first
 -- line starting with "-- <", so no other line may start that way.
--- Drawing: spr(SPR_*) with colour key 0 where a sprite exists,
+-- Drawing: spr(SPR_*) with colour key KEY (7, teal: no sprite uses it),
+-- so black (0) can outline the cats and the consumables; a palette map
+-- (core.pal) must leave KEY alone. spr where a sprite exists,
 -- primitives for the rest; each thing in one small local function.
 -- ===================================================================
 
 W, H = 240, 136
+KEY = 7 -- sprites' transparent colour
 U, D, L, R, A, B = 0, 1, 2, 3, 4, 5
 MARGIN, OUT = 12, 9 -- OUT: a 16x16 sprite centre 9 px out is fully hidden
 WARN_T, TRANCE_T, FLEE_MUL, DEAD_T = 24, 240, 2.5, 60

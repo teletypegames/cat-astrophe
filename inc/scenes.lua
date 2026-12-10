@@ -100,15 +100,15 @@ function scenes.title.draw()
   local best = core.best()
   if best > 0 then hud.cprint("BEST " .. best, 68, 12) end
   if (core.f // 30) % 2 == 0 then hud.cprint("press A", 82, 4) end
-  if t.home == 0 then spr(SPR_MOUSE + (core.f // 10) % 2 * 2, math.floor(t.x), 88, 0, 1, 0, 0, 2, 2) end
+  if t.home == 0 then spr(SPR_MOUSE + (core.f // 10) % 2 * 2, math.floor(t.x), 88, KEY, 1, 0, 0, 2, 2) end
 end
 
 -- how to play: one line each, with an icon
 local HOWTO = {
   {"a cat is coming", function(x, y) hud.warn(x + 8, y + 3, core.f) end},
-  {"run away from them", function(x, y) spr(SPR_CHONK + (core.f // 10) % 2 * 2, x, y - 5, 0, 1, 0, 0, 2, 2) end},
-  {"A catnip: cats trance out, harmless", function(x, y) spr(SPR_CATNIP_S, x + 4, y - 1, 0) end},
-  {"B spray: cats flee back, harmless", function(x, y) spr(SPR_SPRAY_S, x + 4, y - 1, 0) end},
+  {"run away from them", function(x, y) spr(SPR_CHONK + (core.f // 10) % 2 * 2, x, y - 5, KEY, 1, 0, 0, 2, 2) end},
+  {"A catnip: cats trance out, harmless", function(x, y) spr(SPR_CATNIP_S, x + 4, y - 1, KEY) end},
+  {"B spray: cats flee back, harmless", function(x, y) spr(SPR_SPRAY_S, x + 4, y - 1, KEY) end},
 }
 
 scenes.intro = {}
@@ -169,7 +169,7 @@ function scenes.over.draw()
   local o = scenes.over
   cls(0)
   hud.cprint("GAME OVER", 10, 2, 2)
-  spr(SPR_MOUSE_DEAD, W // 2 - 8, 24, 0, 1, 0, 0, 2, 2)
+  spr(SPR_MOUSE_DEAD, W // 2 - 8, 24, KEY, 1, 0, 0, 2, 2)
   hud.cprint(o.quip, 46, 13)
   hud.cprint("SCORE " .. o.score, 60, 12, 2)
   hud.cprint("stage " .. o.stage .. "   best " .. o.best, 78, 14)

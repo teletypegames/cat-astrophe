@@ -71,7 +71,7 @@ end
 function pickups.draw(g)
   for _, m in ipairs(g.pickups) do
     local x, y = math.floor(m.x) - 8, math.floor(m.y) - 8 + (core.f // 10) % 2
-    spr(SPR[m.kind], x, y, 0, 1, 0, 0, 2, 2)
+    spr(SPR[m.kind], x, y, KEY, 1, 0, 0, 2, 2)
     local t = (core.f // 6) % 4
     if t < 2 then pix(x + 2 + t * 11, y + 1 + t * 3, 12) end
   end
