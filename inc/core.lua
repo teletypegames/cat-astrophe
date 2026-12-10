@@ -90,7 +90,7 @@
 --   stages.of(score) -> n, stages.params(n) -> see above
 --   cats.spawn(g)                one cat now (cats.update calls it)
 --   (the mouse module is `player`: `mouse` is TIC-80's own mouse() API)
---   player.new() -> mo           {x=, y=, face=1|-1}
+--   player.new() -> mo           {x=, y=, face=1|-1, moving=<bool>}
 --   player.update(mo, inp)       move MOUSE_V px/frame, clamp to screen
 --   player.draw(mo, dead)
 --   cats.update(g)               spawn by g.stage, move, retire (+score)
@@ -161,6 +161,7 @@ MUS_TITLE, MUS_GAME = 0, 1
 SPR_MOUSE, SPR_CHONK, SPR_ZOOMIES, SPR_SPARKY = 256, 260, 264, 268 -- 16x16 x2
 SPR_FLOOF, SPR_SCHROD = 288, 292 -- 16x16 x2
 SPR_SCHROD_EMPTY = 300 -- 16x16: the box with nobody in it (the flicker)
+SPR_MOUSE_DEAD = 302 -- 16x16: squashed, the cheese knocked off
 SPR_CATNIP, SPR_SPRAY = 296, 298 -- 16x16
 SPR_BANG, SPR_SPARK, SPR_DROP = 320, 321, 322 -- 8x8
 

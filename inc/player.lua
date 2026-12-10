@@ -4,13 +4,13 @@ player = {}
 --- @section player
 
 do
-local EDGE = 6 -- the mouse stays this far inside the screen
+local EDGE = 8 -- half the sprite: the mouse stays whole on screen
 
 --- A fresh mouse in the middle of the screen.
 --- @within player
 --- @return table {x=, y=, face=1|-1}
 function player.new()
-  return {x = W / 2, y = H / 2, face = 1}
+  return {x = W / 2, y = H / 2, face = 1, moving = false}
 end
 
 --- Moves the mouse by this frame's input (diagonals as fast as straight runs).
@@ -22,26 +22,20 @@ function player.update(mo, inp)
   mo.x = core.clamp(mo.x + inp.dx * v, EDGE, W - EDGE)
   mo.y = core.clamp(mo.y + inp.dy * v, EDGE, H - EDGE)
   if inp.dx ~= 0 then mo.face = inp.dx end
+  mo.moving = inp.dx ~= 0 or inp.dy ~= 0
 end
 
---- Draws the mouse; dead = squashed flat with X eyes.
+--- Draws the mouse: the run cycle while moving, standing still otherwise; dead = squashed flat.
 --- @within player
 --- @param mo table The mouse.<br/>
 --- @param dead boolean True during the death freeze.<br/>
 function player.draw(mo, dead)
-  local x, y, f = math.floor(mo.x), math.floor(mo.y), mo.face
+  local id = SPR_MOUSE
   if dead then
-    elli(x, y + 2, 7, 2, 14)
-    print("x x", x - 7, y - 2, 2, false, 1, true)
-    return
+    id = SPR_MOUSE_DEAD
+  elseif mo.moving then
+    id = SPR_MOUSE + (core.f // 5) % 2 * 2
   end
-  line(x - 5 * f, y + 1, x - 9 * f, y - 2 + (core.f // 8) % 2, 2) -- tail
-  elli(x, y + 1, 5, 3, 14)                -- body
-  circ(x + 3 * f, y - 1, 3, 14)           -- head
-  circ(x + 1 * f, y - 4, 2, 13)           -- ear
-  pix(x + 5 * f, y - 1, 0)                -- eye
-  pix(x + 6 * f, y + 1, 2)                -- nose
-  tri(x, y - 5, x + 6 * f, y - 5, x + 3 * f, y - 9, 4) -- cheese helmet
-  pix(x + 3 * f, y - 6, 3)
+  spr(id, math.floor(mo.x) - 8, math.floor(mo.y) - 8, 0, 1, mo.face < 0 and 1 or 0, 0, 2, 2)
 end
 end
