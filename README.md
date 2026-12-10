@@ -17,7 +17,7 @@ Work in progress (0.1.0): playable end to end, not released yet.
 | A (`Z`) | use catnip: every cat on screen freezes for 4 s in a rainbow trance, harmless |
 | B (`X`) | use the spray bottle: every cat on screen flees backwards along its own path, harmless |
 
-Cats come from every edge, flagged by a "!" a moment before, and run at where the mouse
+Cats come from every edge, flagged by a flashing hazard sign a moment before, and run at where the mouse
 was when they appeared. One touch ends the run. Every cat that leaves the screen scores,
 scared-off ones too. At most 6 cats are out at once.
 
@@ -34,7 +34,8 @@ scared-off ones too. At most 6 cats are out at once.
 Catnip (a grass tuft) and the spray bottle drift across now and then; touch one to pick it
 up. You hold at most one of each, and a kind only shows up while you don't hold it. The
 best score is saved on the cartridge; reach it and the score starts beating like a heart,
-faster every stage.
+faster every stage. The title leads into a short how-to-play screen; after a game over, A
+plays again straight away.
 
 ## Build
 

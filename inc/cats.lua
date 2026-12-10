@@ -153,9 +153,7 @@ end
 function cats.draw(g)
   for _, m in ipairs(g.cats) do
     if m.mode == "warn" then
-      if (m.t // 4) % 2 == 0 then
-        print("!", core.clamp(m.x, 2, W - 6), core.clamp(m.y, 10, H - 8), 2, false, 1, true)
-      end
+      hud.warn(m.x, m.y, m.t)
     else
       draw_cat(m)
     end

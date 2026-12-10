@@ -58,20 +58,33 @@ function hud.thump(g)
   return true
 end
 
--- the score number: white; while beating, red with a big lub and a bold dub
+-- the score number: while beating, a big lub and a bold dub (same white)
 local function score(g, x)
   local s = tostring(g.score)
-  if not g.beat then return shadow(s, x, 1, 12) end
-  local since = g.beat_p - g.beat
+  local since = g.beat and g.beat_p - g.beat or 99
   if since < 6 then -- lub
     print(s, x + 1, 1, 0, false, 2)
-    print(s, x, 0, 2, false, 2)
+    print(s, x, 0, 12, false, 2)
   elseif since >= DUB and since < DUB + 4 then -- dub
-    for _, o in ipairs({{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) do print(s, x + o[1], 1 + o[2], 2) end
+    for _, o in ipairs({{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) do print(s, x + o[1], 1 + o[2], 0) end
     print(s, x, 1, 12)
   else
-    shadow(s, x, 1, 2)
+    shadow(s, x, 1, 12)
   end
+end
+
+--- Draws the spawn warning: a hazard sign flashing yellow/red, kept on screen and below the top bar.
+--- @within hud
+--- @param x number Centre x (clamped onto the screen).<br/>
+--- @param y number Centre y (clamped).<br/>
+--- @param t number Frames left of the warning (drives the flash).<br/>
+function hud.warn(x, y, t)
+  x, y = math.floor(core.clamp(x, 9, W - 9)), math.floor(core.clamp(y, 17, H - 9))
+  local c = (t // 4) % 2 == 0 and 4 or 2
+  tri(x, y - 8, x - 8, y + 6, x + 8, y + 6, 0) -- dark border
+  tri(x, y - 6, x - 6, y + 5, x + 6, y + 5, c)
+  rect(x, y - 3, 1, 5, 0) -- the "!"
+  rect(x, y + 3, 1, 1, 0)
 end
 
 --- Draws the top bar, the item slots and the stage-up banner.

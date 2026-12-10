@@ -43,11 +43,21 @@ local function run()
   return scenes.over.score
 end
 
+-- title -> intro -> game
+local function start()
+  assert(core.scene == scenes.title, "not on the title")
+  wait(30)
+  press(A)
+  assert(core.scene == scenes.intro, "A on the title did not open the intro")
+  wait(30)
+  press(A)
+  assert(core.scene == game, "A on the intro did not start the game")
+end
+
 math.randomseed(7)
 wait(10)
 assert(core.scene == scenes.title, "did not boot into the title")
-wait(30)
-press(A)
+start()
 local best = 0
 for i = 1, 6 do
   local score = run()
@@ -64,10 +74,9 @@ assert(best > 0, "nobody ever scored")
 -- an untouchable mouse: cats cross, scores climb, every stage and kind shows up
 local hit = cats.hit
 cats.hit = function() end
-local thumps, sfx_ = 0, core.sfx
-core.sfx = function(id, ...) if id == SFX_THUMP then thumps = thumps + 1 end return sfx_(id, ...) end
-wait(30)
-press(A)
+local thumps, thump = 0, hud.thump
+hud.thump = function(g) local lub = thump(g) if lub then thumps = thumps + 1 end return lub end
+start()
 local kinds, most, seen = {}, 0, {}
 for f = 1, 60 * 60 * 6 do
   if f % 600 == 300 then game.g.held.catnip = true; press(A) end
@@ -81,7 +90,7 @@ local g = game.g
 assert(g.stage >= 6, "stage " .. g.stage .. " after 6 min (score " .. g.score .. ")")
 for _, c in ipairs(CATS) do assert(kinds[c.name], c.name .. " never spawned") end
 assert(thumps > 10, "no heartbeat after passing the best (" .. thumps .. " thumps)")
-core.sfx = sfx_
+hud.thump = thump
 assert(seen.trance and seen.flee, "no trance or no flee in the untouchable run")
 assert(most == MAX_CATS, "most cats at once: " .. most .. ", want the cap " .. MAX_CATS)
 cats.hit = hit

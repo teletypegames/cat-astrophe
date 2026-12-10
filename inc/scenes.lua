@@ -19,15 +19,12 @@ local QUIPS = {
 }
 local INPUT_T = 30 -- frames before a menu takes input (no mashed-through screens)
 
--- the title is a little scene: a dark room, a big cat's eyes in the dark, one cat on
--- patrol along the floor, and the mouse peeking out of its hole (ducking when the cat is close)
-local PATROL = { -- sprite, frames per step, px per frame, hops
-  {SPR_CHONK, 10, 0.5}, {SPR_BOING, 0, 0.9, true}, {SPR_ZOOMIES, 5, 1.4},
-  {SPR_SPARKY, 6, 1.0}, {SPR_FLOOF, 12, 0.4}, {SPR_SCHROD, 8, 0.7},
-}
+-- the title is a little scene: a dark room, a big cat's eyes in the dark following the
+-- mouse as it tiptoes along the skirting board, cheese on its head, to its hole
 local HOLE_X, FLOOR_Y = 200, 104
 local EYES = {92, 148}
 local EYE_Y = 50
+local TIPTOE, HOME_T = 0.35, 90 -- mouse px per frame; frames it stays in the hole
 
 local function wall()
   cls(8)
@@ -35,6 +32,8 @@ local function wall()
   rect(0, 100, W, 4, 15) -- skirting board
   line(0, 100, W, 100, 13)
   room.floor(FLOOR_Y)
+  circ(HOLE_X, 88, 10, 0) -- the mouse hole
+  rect(HOLE_X - 10, 88, 21, 12, 0)
 end
 
 local function eyes(tx)
@@ -65,68 +64,81 @@ local function letters()
   end
 end
 
-local function hole(near)
-  circ(HOLE_X, 88, 10, 0)
-  rect(HOLE_X - 10, 88, 21, 12, 0)
-  if near then -- hiding: just the eyes, and a squeak of alarm
-    local shut = core.f % 50 < 4
-    if not shut then
-      pix(HOLE_X - 3, 92, 12)
-      pix(HOLE_X + 1, 92, 12)
-    end
-    print("!", HOLE_X - 1, 68, 2)
-  else
-    spr(SPR_MOUSE + (core.f // 40) % 2 * 2, HOLE_X - 9, 84, 0, 1, 1, 0, 2, 2)
-  end
-end
-
 scenes.title = {}
 
---- Starts the title music and the patrol.
+--- Starts the title music and the mouse's walk.
 --- @within scenes
 function scenes.title.enter()
   local t = scenes.title
-  t.t, t.cat, t.x, t.dir = 0, 1, -20, 1
+  t.t, t.x, t.home = 0, -16, 0
   core.music(MUS_TITLE)
 end
 
---- Moves the patrolling cat (a new one each pass, turning at the ends); A or B starts a run.
+--- Walks the mouse to its hole (a rest inside, then again from the left); A or B goes to the intro.
 --- @within scenes
 function scenes.title.update()
   local t = scenes.title
   t.t = t.t + 1
-  t.x = t.x + t.dir * PATROL[t.cat][3]
-  if t.x > W + 20 or t.x < -36 then
-    t.dir, t.cat = -t.dir, t.cat % #PATROL + 1
+  if t.home > 0 then
+    t.home = t.home - 1
+    if t.home == 0 then t.x = -16 end
+  else
+    t.x = t.x + TIPTOE
+    if t.x >= HOLE_X - 8 then t.home = HOME_T end
   end
-  if t.t > INPUT_T and core.input().any then core.go(game) end
+  if t.t > INPUT_T and core.input().any then core.go(scenes.intro) end
 end
 
---- The room, the eyes, the title, the controls, the patrol and the mouse in its hole.
+--- The room, the eyes on the mouse, the title, the question, the best score, the mouse.
 --- @within scenes
 function scenes.title.draw()
   local t = scenes.title
-  local p = PATROL[t.cat]
   wall()
-  eyes(t.x + 8)
+  eyes(t.home > 0 and HOLE_X or t.x + 8)
   letters()
-  hud.cprint("a mouse, a cheese hat, too many cats", 24, 13)
+  hud.cprint("can you make it out with the cheese alive?", 26, 13)
   local best = core.best()
-  if best > 0 then hud.cprint("BEST " .. best, 64, 12) end
-  spr(SPR_CATNIP_S, 62, 74, 0)
-  print("A catnip", 72, 75, 12)
-  spr(SPR_SPRAY_S, 122, 74, 0)
-  print("B spray", 132, 75, 12)
-  if (core.f // 30) % 2 == 0 then hud.cprint("press A to run", 88, 4) end
-  hole(math.abs(t.x + 8 - HOLE_X) < 50)
-  local id, y = p[1], FLOOR_Y + 4
-  if p[4] then -- Boing bounds along: leap frame in the air, crouch frame on the floor
-    local z = math.floor(10 * math.abs(math.sin(core.f / 14)))
-    if z > 1 then id, y = id + 2, y - z end
-  else
-    id = id + (core.f // p[2]) % 2 * 2
+  if best > 0 then hud.cprint("BEST " .. best, 68, 12) end
+  if (core.f // 30) % 2 == 0 then hud.cprint("press A", 82, 4) end
+  if t.home == 0 then spr(SPR_MOUSE + (core.f // 10) % 2 * 2, math.floor(t.x), 88, 0, 1, 0, 0, 2, 2) end
+end
+
+-- how to play: one line each, with an icon
+local HOWTO = {
+  {"a sign on the edge: a cat is coming", function(x, y) hud.warn(x + 8, y + 3, core.f) end},
+  {"cats run at your spot. touch = snack", function(x, y) spr(SPR_CHONK + (core.f // 10) % 2 * 2, x, y - 5, 0, 1, 0, 0, 2, 2) end},
+  {"every cat that leaves = 1 point", function(x, y) print("+1", x + 3, y, 4) end},
+  {"A catnip: cats trance out, harmless", function(x, y) spr(SPR_CATNIP_S, x + 4, y - 1, 0) end},
+  {"B spray: cats flee back, harmless", function(x, y) spr(SPR_SPRAY_S, x + 4, y - 1, 0) end},
+  {"hold one of each. beat your best!", function(x, y) spr(SPR_MOUSE + (core.f // 10) % 2 * 2, x, y - 6, 0, 1, 0, 0, 2, 2) end},
+}
+
+scenes.intro = {}
+
+--- Shows how to play.
+--- @within scenes
+function scenes.intro.enter()
+  scenes.intro.t = 0
+end
+
+--- A or B starts the run.
+--- @within scenes
+function scenes.intro.update()
+  scenes.intro.t = scenes.intro.t + 1
+  if scenes.intro.t > INPUT_T and core.input().any then core.go(game) end
+end
+
+--- The rules, one icon and one line each.
+--- @within scenes
+function scenes.intro.draw()
+  cls(8)
+  hud.cprint("HOW TO SURVIVE", 6, 4, 2)
+  for i, h in ipairs(HOWTO) do
+    local y = 26 + (i - 1) * 16
+    h[2](8, y)
+    print(h[1], 30, y, 12)
   end
-  spr(id, math.floor(t.x), y, 0, 1, t.dir < 0 and 1 or 0, 0, 2, 2)
+  if scenes.intro.t > INPUT_T and (core.f // 30) % 2 == 0 then hud.cprint("press A to start", 124, 4) end
 end
 
 scenes.over = {}

@@ -63,7 +63,7 @@ function game.update()
     music()
   end
   if g.banner > 0 then g.banner = g.banner - 1 end
-  if hud.thump(g) then core.sfx(SFX_THUMP, 20, nil, 2) end
+  hud.thump(g)
   g.killer = cats.hit(g)
   if g.killer then
     g.dead = DEAD_T

@@ -126,13 +126,16 @@
 --   hud.draw(g)                  score (heartbeat once g.score >= g.best
 --                                and g.best > 0), best, stage, item slots,
 --                                stage-up banner
---   hud.thump(g) -> bool         call once per played frame; true on the
---                                frame a heartbeat (lub) lands: play
---                                SFX_THUMP (it holds the dub too). The
---                                beat quickens with the stage.
+--   hud.thump(g) -> bool         call once per played frame (advances the
+--                                beat; true on the frame a lub lands). The
+--                                heartbeat is silent: only the score pulses
+--                                (white, big lub, bold dub) and the screen
+--                                edge throbs red. It quickens per stage.
+--   hud.warn(x, y, t)            the spawn warning: a flashing hazard sign
+--                                centred at x,y (t = frames left)
 --   hud.cprint(s, y, c, scale)   centred print
 --   game  (itself a scene)
---   scenes.title / scenes.over
+--   scenes.title / scenes.intro / scenes.over
 --   Scene = {enter=fn(args)|nil, update=fn(), draw=fn()}; core.go(scene, args)
 --
 -- Game state g (owned by game, read by everyone above):
@@ -143,16 +146,16 @@
 --    ptimer=, burst=<nil or {kind="catnip"|"spray", t=<frames left>}>,
 --    killer=<the cat that caught the mouse>, beat=, beat_p= (owned by hud)}
 --   game.g is the current g (tests read it).
--- Scene flow: title -> game -> over {score=, best=<before the run>, stage=}
---   -> game (A) or title (B). over saves a new best via core.set_best.
+-- Scene flow: title -> intro (how to play) -> game -> over {score=,
+--   best=<before the run>, stage=} -> game (A, no intro) or title (B). over saves a new best via core.set_best.
 --
 -- The build concatenates every file into ONE chunk: a module's private
 -- locals live in a `do ... end` block after its global table line (no
 -- leaks between files, Lua's 200-local limit per function).
 --
 -- Sound: SFX_* / MUS_* below; play through core.sfx / core.music.
--- Channels: music 0..1, heartbeat and jingles 2, everything else 3 (so
--- a thump never cuts a meow). MUS_GAME restarts a notch faster at every
+-- Channels: music 0..1, jingles 2, everything else 3 (so a jingle never
+-- cuts a meow). MUS_GAME restarts a notch faster at every
 -- stage-up (under the jingle); the music stops when the mouse is caught. Each cat meows on SFX_MEOW at its own
 -- CATS[i].note.
 -- Assets (meta.assets.lua) build LAST: TIC-80 ends the code at the first
@@ -187,7 +190,7 @@ CATS = {
   {name = "schrod", pat = nil, note = "D-6"},
 }
 
-SFX_MEOW, SFX_PICK, SFX_TRANCE, SFX_SPRAY, SFX_THUMP, SFX_SQUEAK, SFX_STAGE = 0, 1, 2, 3, 4, 5, 6
+SFX_MEOW, SFX_PICK, SFX_TRANCE, SFX_SPRAY, SFX_SQUEAK, SFX_STAGE = 0, 1, 2, 3, 5, 6
 MUS_TITLE, MUS_GAME = 0, 1
 
 -- sprite sheet (ids 256+): 16x16 = 2x2 cells, 8x8 = 1 cell; +2 = 2nd frame
