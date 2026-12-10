@@ -34,7 +34,7 @@ function player.draw(mo, dead)
   if dead then
     id = SPR_MOUSE_DEAD
   elseif mo.moving then
-    id = SPR_MOUSE + (core.f // 5) % 2 * 2
+    id = SPR_MOUSE + (math.floor(core.f / 5)) % 2 * 2
   end
   spr(id, math.floor(mo.x) - 8, math.floor(mo.y) - 8, KEY, 1, mo.face < 0 and 1 or 0, 0, 2, 2)
 end

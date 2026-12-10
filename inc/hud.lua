@@ -14,7 +14,7 @@ do
 --- @return number The text width.
 function hud.cprint(s, y, c, scale)
   local w = print(s, 0, -99, c, false, scale or 1)
-  local x = (W - w) // 2
+  local x = math.floor((W - w) / 2)
   print(s, x + 1, y + 1, 0, false, scale or 1)
   print(s, x, y, c, false, scale or 1)
   return w
@@ -80,7 +80,7 @@ end
 --- @param t number Frames left of the warning (drives the flash).<br/>
 function hud.warn(x, y, t)
   x, y = math.floor(core.clamp(x, 9, W - 9)), math.floor(core.clamp(y, 17, H - 9))
-  local c = (t // 4) % 2 == 0 and 4 or 2
+  local c = (math.floor(t / 4)) % 2 == 0 and 4 or 2
   tri(x, y - 8, x - 8, y + 6, x + 8, y + 6, 0) -- dark border
   tri(x, y - 6, x - 6, y + 5, x + 6, y + 5, c)
   rect(x, y - 3, 1, 5, 0) -- the "!"
@@ -107,8 +107,8 @@ function hud.draw(g)
   local best = "BEST " .. math.max(g.best, g.score)
   shadow(best, W - 2 - print(best, 0, -99), 1, g.score > g.best and g.best > 0 and 4 or 13)
   hud.cprint("STAGE " .. g.stage, 1, 4)
-  if g.banner > 0 and (g.banner // 6) % 2 == 0 then
-    hud.cprint("STAGE " .. g.stage .. "!", H // 2 - 20, 4, 2)
+  if g.banner > 0 and (math.floor(g.banner / 6)) % 2 == 0 then
+    hud.cprint("STAGE " .. g.stage .. "!", math.floor(H / 2) - 20, 4, 2)
   end
 end
 end

@@ -12,7 +12,7 @@ local laid = false
 local function lay()
   for y = 0, 16 do
     for x = 0, 29 do
-      mset(x, y, (x // 2 + y // 2) % 2 == 0 and TILE_FLOOR or TILE_HATCH)
+      mset(x, y, (math.floor(x / 2) + math.floor(y / 2)) % 2 == 0 and TILE_FLOOR or TILE_HATCH)
     end
   end
   laid = true
@@ -24,14 +24,14 @@ end
 --- @param[opt] shimmer boolean True cycles the hatching through the rainbow (catnip in the air).<br/>
 function room.floor(top, shimmer)
   if not laid then lay() end
-  local row = top // 8
-  if shimmer then core.pal(function(c) return c == 6 and RAINBOW[(core.f // 6) % #RAINBOW + 1] or c end) end
+  local row = math.floor(top / 8)
+  if shimmer then core.pal(function(c) return c == 6 and RAINBOW[(math.floor(core.f / 6)) % #RAINBOW + 1] or c end) end
   map(0, row, 30, 17 - row, 0, row * 8)
   core.pal()
 end
 
 local function rug() -- two thin dark rings: a hint of a rug, nothing to dodge by eye
-  for _, r in ipairs({42, 35}) do ellib(120, 72, r, r // 2, 1) end
+  for _, r in ipairs({42, 35}) do ellib(120, 72, r, math.floor(r / 2), 1) end
 end
 
 local function bowls()

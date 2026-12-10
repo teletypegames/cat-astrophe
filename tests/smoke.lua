@@ -5,8 +5,14 @@ local stub = dofile("tests/tic_stub.lua")
 local cart = arg[1] or "cat-astrophe.lua"
 local fh = assert(io.open(cart))
 -- without a PALETTE section TIC-80 loads an all-black palette: a silent black screen
-assert(fh:read("a"):find("\n%-%- <PALETTE>"), "cart has no PALETTE section")
+local src = fh:read("a")
 fh:close()
+assert(src:find("\n%-%- <PALETTE>"), "cart has no PALETTE section")
+-- CI minifies with a Lua 5.1 parser: Lua 5.3's integer division breaks the release build
+for n, line in (src .. "\n"):gmatch("()([^\n]*)\n") do
+  local code = line:match("^(.-)%-%-") or line
+  assert(not code:find("//", 1, true), "Lua 5.3 // in the cart (use math.floor(a / b)): " .. line)
+end
 dofile(cart)
 
 local function frame(held)

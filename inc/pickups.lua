@@ -33,7 +33,7 @@ end
 function pickups.spawn(g, kind)
   local m = {kind = kind, pat = "line", s = 0, v = PICK_V, mode = "run", seen = false}
   m.ox, m.oy = paths.edge()
-  paths.aim(m, math.random(W // 4, W * 3 // 4), math.random(H // 4, H * 3 // 4))
+  paths.aim(m, math.random(math.floor(W / 4), math.floor(W * 3 / 4)), math.random(math.floor(H / 4), math.floor(H * 3 / 4)))
   paths.place(m)
   g.pickups[#g.pickups + 1] = m
 end
@@ -70,9 +70,9 @@ end
 --- @param g table The game state.<br/>
 function pickups.draw(g)
   for _, m in ipairs(g.pickups) do
-    local x, y = math.floor(m.x) - 8, math.floor(m.y) - 8 + (core.f // 10) % 2
+    local x, y = math.floor(m.x) - 8, math.floor(m.y) - 8 + (math.floor(core.f / 10)) % 2
     spr(SPR[m.kind], x, y, KEY, 1, 0, 0, 2, 2)
-    local t = (core.f // 6) % 4
+    local t = (math.floor(core.f / 6)) % 4
     if t < 2 then pix(x + 2 + t * 11, y + 1 + t * 3, 12) end
   end
 end

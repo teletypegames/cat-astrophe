@@ -37,7 +37,7 @@ local PRINT_EVERY, PRINTS_MAX = 16, 48
 local function pawprint(g, m)
   m.pt = (m.pt or 0) + 1
   if m.pt % PRINT_EVERY ~= 0 then return end
-  local side = (m.pt // PRINT_EVERY) % 2 * 4 - 2
+  local side = (math.floor(m.pt / PRINT_EVERY)) % 2 * 4 - 2
   g.prints[#g.prints + 1] = {x = math.floor(m.x - m.dy * side), y = math.floor(m.y + 5 + m.dx * side), t = core.f}
   if #g.prints > PRINTS_MAX then table.remove(g.prints, 1) end
 end
@@ -112,26 +112,26 @@ local function draw_cat(m)
   local flip = m.dx < 0 and 1 or 0
   local step = look[2]
   if m.mode == "flee" then flip, step = 1 - flip, 3 end -- backwards, scrambling
-  local id = look[1] + (core.f // step) % 2 * 2
+  local id = look[1] + (math.floor(core.f / step)) % 2 * 2
   if m.z > 0 then -- airborne: a shadow on the floor, the cat above it
     elli(math.floor(m.x), math.floor(m.y) + 6, 5, 2, 15)
     y = y - math.floor(m.z)
   end
   if m.kind == "boing" then
     id = SPR_BOING + (m.z > 0 and 2 or 0)
-    if m.z == 0 and m.mode == "run" then x = x + (core.f // 4) % 2 end -- the pre-pounce butt wiggle
+    if m.z == 0 and m.mode == "run" then x = x + (math.floor(core.f / 4)) % 2 end -- the pre-pounce butt wiggle
   end
-  if m.kind == "schrod" and (core.f // 3) % 3 == 0 then id = SPR_SCHROD_EMPTY end -- there. Mostly.
+  if m.kind == "schrod" and (math.floor(core.f / 3)) % 3 == 0 then id = SPR_SCHROD_EMPTY end -- there. Mostly.
 
   if m.mode == "trance" then
     local ph = math.floor(m.ox + m.oy) -- each cat trips on its own beat
     id = look[1] -- too blissed out to walk
     x = x + math.floor(2 * math.sin(core.f / 8 + ph) + 0.5)
     y = y + math.floor(math.sin(core.f / 5 + ph) + 0.5)
-    core.pal(function(c) return (c == KEY or c == 0) and c or RAINBOW[(c + core.f // 4 + ph) % #RAINBOW + 1] end)
+    core.pal(function(c) return (c == KEY or c == 0) and c or RAINBOW[(c + math.floor(core.f / 4) + ph) % #RAINBOW + 1] end)
     spr(id, x, y, KEY, 1, flip, 0, 2, 2)
     core.pal()
-    if (core.f // 40 + ph) % 3 == 0 then print("mrrrow~", x - 4, y - 7, RAINBOW[(core.f // 3) % #RAINBOW + 1], false, 1, true) end
+    if (math.floor(core.f / 40) + ph) % 3 == 0 then print("mrrrow~", x - 4, y - 7, RAINBOW[(math.floor(core.f / 3)) % #RAINBOW + 1], false, 1, true) end
     return
   end
   if m.mode == "flee" then
@@ -144,7 +144,7 @@ local function draw_cat(m)
     return
   end
   spr(id, x, y, KEY, 1, flip, 0, 2, 2)
-  if m.kind == "chonk" and (core.f // 90) % 3 == 0 then print("NOM?", x, y - 7, 12, false, 1, true) end
+  if m.kind == "chonk" and (math.floor(core.f / 90)) % 3 == 0 then print("NOM?", x, y - 7, 12, false, 1, true) end
 end
 
 --- Draws every cat: the "!" on the edge while warning, the cat otherwise.

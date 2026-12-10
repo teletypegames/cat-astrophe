@@ -11,7 +11,7 @@ do
 --- @return number The stage, 1 or more.
 function stages.of(score)
   local last = STAGE_AT[#STAGE_AT]
-  if score >= last then return #STAGE_AT + (score - last) // OVERTIME end
+  if score >= last then return #STAGE_AT + math.floor((score - last) / OVERTIME) end
   local n = 1
   for i = 2, #STAGE_AT do
     if score >= STAGE_AT[i] then n = i end

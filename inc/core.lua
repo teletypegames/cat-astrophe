@@ -149,6 +149,8 @@
 -- Scene flow: title -> intro (how to play) -> game -> over {score=,
 --   best=<before the run>, stage=} -> game (A, no intro) or title (B). over saves a new best via core.set_best.
 --
+-- Lua 5.1 syntax only: the release pipeline minifies with a Lua 5.1 parser,
+-- so no // (math.floor(a / b) instead), no bitwise operators, no goto.
 -- The build concatenates every file into ONE chunk: a module's private
 -- locals live in a `do ... end` block after its global table line (no
 -- leaks between files, Lua's 200-local limit per function).

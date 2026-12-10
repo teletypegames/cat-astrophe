@@ -44,7 +44,7 @@ local function eyes(tx)
     else
       elli(ex, EYE_Y, 16, 9, 5)
       ellib(ex, EYE_Y, 16, 9, 6)
-      local dx = core.clamp((tx - ex) // 12, -9, 9)
+      local dx = core.clamp(math.floor((tx - ex) / 12), -9, 9)
       elli(ex + dx, EYE_Y, 2, math.floor(8 * math.sqrt(1 - (dx / 16) ^ 2)), 0) -- slit pupil
       pix(ex + dx + 2, EYE_Y - 4, 12)
     end
@@ -53,7 +53,7 @@ end
 
 local function letters()
   local s = "CAT-ASTROPHE"
-  local x = (W - print(s, 0, -99, 0, false, 2)) // 2
+  local x = math.floor((W - print(s, 0, -99, 0, false, 2)) / 2)
   for i = 1, #s do
     local ch = s:sub(i, i)
     local y = 6 + math.floor(2 * math.sin(core.f / 7 + i * 0.7) + 0.5)
@@ -99,14 +99,14 @@ function scenes.title.draw()
   hud.cprint("steal the treat, or be the treat", 26, 13)
   local best = core.best()
   if best > 0 then hud.cprint("BEST " .. best, 68, 12) end
-  if (core.f // 30) % 2 == 0 then hud.cprint("press A", 82, 4) end
-  if t.home == 0 then spr(SPR_MOUSE + (core.f // 10) % 2 * 2, math.floor(t.x), 88, KEY, 1, 0, 0, 2, 2) end
+  if (math.floor(core.f / 30)) % 2 == 0 then hud.cprint("press A", 82, 4) end
+  if t.home == 0 then spr(SPR_MOUSE + (math.floor(core.f / 10)) % 2 * 2, math.floor(t.x), 88, KEY, 1, 0, 0, 2, 2) end
 end
 
 -- how to play: one line each, with an icon
 local HOWTO = {
   {"a cat is coming", function(x, y) hud.warn(x + 8, y + 3, core.f) end},
-  {"run away from them", function(x, y) spr(SPR_CHONK + (core.f // 10) % 2 * 2, x, y - 5, KEY, 1, 0, 0, 2, 2) end},
+  {"run away from them", function(x, y) spr(SPR_CHONK + (math.floor(core.f / 10)) % 2 * 2, x, y - 5, KEY, 1, 0, 0, 2, 2) end},
   {"A catnip: cats trance out, harmless", function(x, y) spr(SPR_CATNIP_S, x + 4, y - 1, KEY) end},
   {"B spray: cats flee back, harmless", function(x, y) spr(SPR_SPRAY_S, x + 4, y - 1, KEY) end},
 }
@@ -136,7 +136,7 @@ function scenes.intro.draw()
     h[2](8, y)
     print(h[1], 30, y, 12)
   end
-  if scenes.intro.t > INPUT_T and (core.f // 30) % 2 == 0 then hud.cprint("press A to start", 124, 4) end
+  if scenes.intro.t > INPUT_T and (math.floor(core.f / 30)) % 2 == 0 then hud.cprint("press A to start", 124, 4) end
 end
 
 scenes.over = {}
@@ -169,11 +169,11 @@ function scenes.over.draw()
   local o = scenes.over
   cls(0)
   hud.cprint("GAME OVER", 10, 2, 2)
-  spr(SPR_MOUSE_DEAD, W // 2 - 8, 24, KEY, 1, 0, 0, 2, 2)
+  spr(SPR_MOUSE_DEAD, math.floor(W / 2) - 8, 24, KEY, 1, 0, 0, 2, 2)
   hud.cprint(o.quip, 46, 13)
   hud.cprint("SCORE " .. o.score, 60, 12, 2)
   hud.cprint("stage " .. o.stage .. "   best " .. o.best, 78, 14)
-  if o.new_best and (core.f // 15) % 2 == 0 then hud.cprint("NEW BEST!", 92, 4, 2) end
+  if o.new_best and (math.floor(core.f / 15)) % 2 == 0 then hud.cprint("NEW BEST!", 92, 4, 2) end
   if o.t > INPUT_T then hud.cprint("A again    B title", 120, 13) end
 end
 end
