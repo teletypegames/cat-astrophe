@@ -136,7 +136,8 @@
 --
 -- Sound: SFX_* / MUS_* below; play through core.sfx / core.music.
 -- Channels: music 0..1, heartbeat and jingles 2, everything else 3 (so
--- a thump never cuts a meow). Each cat meows on SFX_MEOW at its own
+-- a thump never cuts a meow). MUS_GAME restarts a notch faster at every
+-- stage-up (under the jingle); the music stops when the mouse is caught. Each cat meows on SFX_MEOW at its own
 -- CATS[i].note.
 -- Assets (meta.assets.lua) build LAST: TIC-80 ends the code at the first
 -- line starting with "-- <", so no other line may start that way.

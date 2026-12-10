@@ -7,6 +7,11 @@ do
 local g
 local BANNER_T, BURST_T = 90, 24
 local RAINBOW = {2, 3, 4, 5, 11, 10, 9}
+local TEMPO0, TEMPO_UP, TEMPO_MAX = 140, 6, 200 -- the game track speeds up per stage
+
+local function music()
+  core.music(MUS_GAME, math.min(TEMPO_MAX, TEMPO0 + TEMPO_UP * (g.stage - 1)))
+end
 
 --- Starts a fresh run.
 --- @within game
@@ -16,7 +21,7 @@ function game.enter()
     gap = 60, banner = BANNER_T}
   pickups.reset(g)
   game.g = g
-  core.music(MUS_GAME)
+  music()
 end
 
 -- A / B: use what you hold
@@ -55,6 +60,7 @@ function game.update()
   if n > g.stage then
     g.stage, g.banner = n, BANNER_T
     core.sfx(SFX_STAGE, 30, nil, 2)
+    music()
   end
   if g.banner > 0 then g.banner = g.banner - 1 end
   if hud.thump(g) then core.sfx(SFX_THUMP, 20, nil, 2) end
