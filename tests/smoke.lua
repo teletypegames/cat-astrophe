@@ -64,14 +64,16 @@ local hit = cats.hit
 cats.hit = function() end
 wait(30)
 press(A)
-local kinds = {}
+local kinds, most = {}, 0
 for _ = 1, 60 * 60 * 6 do
   frame()
+  most = math.max(most, #game.g.cats)
   for _, m in ipairs(game.g.cats) do kinds[m.kind] = true end
 end
 local g = game.g
 assert(g.stage >= 6, "stage " .. g.stage .. " after 6 min (score " .. g.score .. ")")
 for _, c in ipairs(CATS) do assert(kinds[c.name], c.name .. " never spawned") end
+assert(most == MAX_CATS, "most cats at once: " .. most .. ", want the cap " .. MAX_CATS)
 cats.hit = hit
 
 stub.log(string.format("smoke ok: best run %d, untouchable run score %d stage %d, %d frames",

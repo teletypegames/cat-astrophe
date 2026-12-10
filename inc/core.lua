@@ -69,6 +69,8 @@
 --   ones; overtime only scales, capped (GAP_MIN, V_MAX). Cat i at stage
 --   n (n >= i) spawns at RATE0*(1+RATE_UP*(n-i)) per frame and runs at
 --   V0*(1+V_UP*(n-i)); gap = 1 / the sum of the rates, w = the rate.
+--   At most MAX_CATS cats at once (warning ones count): a due spawn
+--   waits for a free place.
 --
 -- Pickups: catnip (CATNIP_GAP) and spray (SPRAY_GAP), random frames in
 -- [lo,hi]. A type's timer runs only while that type is neither held nor
@@ -140,6 +142,7 @@ OVERTIME = 30
 RATE0, RATE_UP = 1 / 90, 0.3 -- stage 1: a chonk every 1.5 s; +30%/stage
 V0, V_UP = 1.0, 0.1
 GAP_MIN, V_MAX = 24, 2.6
+MAX_CATS = 8
 CATNIP_GAP, SPRAY_GAP = {600, 1200}, {900, 1800}
 
 CATS = {
@@ -154,8 +157,10 @@ SFX_MEOW, SFX_PICK, SFX_TRANCE, SFX_SPRAY, SFX_THUMP, SFX_SQUEAK, SFX_STAGE = 0,
 MUS_TITLE, MUS_GAME = 0, 1
 
 -- sprite sheet (ids 256+): 16x16 = 2x2 cells, 8x8 = 1 cell; +2 = 2nd frame
+-- cats face right (drawn flipped when running left)
 SPR_MOUSE, SPR_CHONK, SPR_ZOOMIES, SPR_SPARKY = 256, 260, 264, 268 -- 16x16 x2
 SPR_FLOOF, SPR_SCHROD = 288, 292 -- 16x16 x2
+SPR_SCHROD_EMPTY = 300 -- 16x16: the box with nobody in it (the flicker)
 SPR_CATNIP, SPR_SPRAY = 296, 298 -- 16x16
 SPR_BANG, SPR_SPARK, SPR_DROP = 320, 321, 322 -- 8x8
 
