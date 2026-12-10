@@ -28,7 +28,7 @@ function cats.spawn(g)
   paths.aim(m, g.mouse.x, g.mouse.y)
   paths.place(m)
   g.cats[#g.cats + 1] = m
-  core.sfx(SFX_MEOW, 20, k.cat.note)
+  core.sfx(SFX_MEOW, 30, k.cat.note)
 end
 
 --- Spawns on the stage's clock, moves every cat by its mode, retires the gone ones (+1 score each).

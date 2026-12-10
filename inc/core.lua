@@ -142,15 +142,15 @@ OVERTIME = 30
 RATE0, RATE_UP = 1 / 90, 0.3 -- stage 1: a chonk every 1.5 s; +30%/stage
 V0, V_UP = 1.0, 0.1
 GAP_MIN, V_MAX = 24, 2.6
-MAX_CATS = 8
+MAX_CATS = 6
 CATNIP_GAP, SPRAY_GAP = {600, 1200}, {900, 1800}
 
 CATS = {
-  {name = "chonk", pat = "line", note = "C-4"},
-  {name = "zoomies", pat = "circle", note = "E-4"},
-  {name = "sparky", pat = "zigzag", note = "A-4"},
-  {name = "floof", pat = "wavy", note = "D-4"},
-  {name = "schrod", pat = nil, note = "F#4"},
+  {name = "chonk", pat = "line", note = "G-5"},
+  {name = "zoomies", pat = "circle", note = "E-6"},
+  {name = "sparky", pat = "zigzag", note = "A-6"},
+  {name = "floof", pat = "wavy", note = "D-6"},
+  {name = "schrod", pat = nil, note = "F#6"},
 }
 
 SFX_MEOW, SFX_PICK, SFX_TRANCE, SFX_SPRAY, SFX_THUMP, SFX_SQUEAK, SFX_STAGE = 0, 1, 2, 3, 4, 5, 6
