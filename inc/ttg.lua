@@ -3,21 +3,14 @@
 ttg = {}
 
 do
-  -- the logo is 17x13 background tiles from TILE0, row by row; laid once into map RAM at MX, MY
-  local TILE0, MX, MY, TW, TH = 16, 30, 0, 17, 13
-  local laid = false
+  -- the logo is 17x13 cells of the cart's map at MX, MY (assets_src/ttg_logo.aseprite, exported by WarpEngine Paint)
+  local MX, MY, TW, TH = 30, 0, 17, 13
 
   --- Draws the TTG pixel logo (136x104) with its top-left corner at x, y.
   --- @within ttg
   --- @param x number Left x.<br/>
   --- @param y number Top y.<br/>
   function ttg.logo(x, y)
-    if not laid then
-      for r = 0, TH - 1 do
-        for c = 0, TW - 1 do mset(MX + c, MY + r, TILE0 + r * TW + c) end
-      end
-      laid = true
-    end
     map(MX, MY, TW, TH, x, y)
   end
 

@@ -48,6 +48,16 @@ lua tests/smoke.lua   # headless runs of the built cart (make build first)
 ```
 
 The contract every module builds on is the header of `inc/core.lua`; the tuning knobs
-(stage gates, spawn rates, speeds, the cat cap) are the constants below it. Sprites,
-sounds and music live in `inc/meta/meta.assets.lua` (edit them in TIC-80, then
-`make export_assets`).
+(stage gates, spawn rates, speeds, the cat cap) are the constants below it. Sounds and
+music live in `inc/meta/meta.assets.lua` (edit them in TIC-80, then `make export_assets`).
+
+## Graphics
+
+Every picture is an indexed `.aseprite` file in `assets_src/`, one per label (the mouse,
+each cat, the pickups and their HUD icons, the floor tiles, the TTG logo). WarpEngine
+Paint exports them into the cart's `-- <TILES>`, `-- <SPRITES>` and `-- <MAP>` rows of
+`inc/meta/meta.assets.lua`: each source keeps its cart and place (`SPRITES:0:<first tile>`),
+the logo is a background laid at map cell 30,0. Never edit those rows by hand: change the
+source in the WarpEngine Toolbox's Paint, then *Export All Sprites* or
+`warpengine-paint export`; `warpengine-paint check` (also run by CI) tells whether every
+export is up to date.
