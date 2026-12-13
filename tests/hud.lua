@@ -1,7 +1,7 @@
 -- hud.lua: lua tests/hud.lua (from the repo root)
 -- The heartbeat: when it starts, how often it lands, that it quickens with the stage.
-local stub = dofile("tests/tic_stub.lua")
-stub.load("core.lua", "hud.lua")
+local stub = dofile("lib/ticlib/test/tic_stub.lua")
+stub.load("core.lua", "../lib/ticlib/core/core.lua", "hud.lua")
 
 local function beats(g, frames)
   local at = {}

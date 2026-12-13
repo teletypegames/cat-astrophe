@@ -1,5 +1,6 @@
 meta/meta.header.lua
 core.lua
+../lib/ticlib/core/core.lua
 paths.lua
 stages.lua
 player.lua
@@ -8,7 +9,7 @@ pickups.lua
 hud.lua
 room.lua
 game.lua
-ttg.lua
+../lib/ticlib/ttg/ttg.lua
 scenes.lua
 main.lua
 meta/meta.assets.lua

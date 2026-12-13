@@ -1,6 +1,6 @@
 -- paths.lua: lua tests/paths.lua (from the repo root)
-local stub = dofile("tests/tic_stub.lua")
-stub.load("core.lua", "paths.lua")
+local stub = dofile("lib/ticlib/test/tic_stub.lua")
+stub.load("core.lua", "../lib/ticlib/core/core.lua", "paths.lua")
 
 local function near(a, b) return math.abs(a - b) < 1e-6 end
 local PATS = {"line", "leap", "circle", "zigzag", "wavy"}

@@ -27,6 +27,8 @@ LINT_TMP_MAP   := /tmp/_lint_map.txt
 
 # CI/CD variables
 
+include lib/ticlib/ticlib.mk
+
 all: build
 
 build:

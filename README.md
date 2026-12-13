@@ -47,6 +47,8 @@ lua tests/paths.lua && lua tests/stages.lua && lua tests/pickups.lua && lua test
 lua tests/smoke.lua   # headless runs of the built cart (make build first)
 ```
 
+[ticlib](https://git.teletypegames.org/libs/ticlib) 1.0.0 is in `lib/ticlib` (a git subtree, never edited here): the scene loop of `core` (`go`, `tick`, `clamp`), the Teletype Games logo screens (`ttg`) and the headless TIC-80 stub of the tests (`lib/ticlib/test/tic_stub.lua`); the `.inc` lists its files relative to `inc/`.
+
 The contract every module builds on is the header of `inc/core.lua`; the tuning knobs
 (stage gates, spawn rates, speeds, the cat cap) are the constants below it. Sounds and
 music live in `inc/meta/meta.assets.lua` (edit them in TIC-80, then `make export_assets`).

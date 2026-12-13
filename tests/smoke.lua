@@ -1,7 +1,7 @@
 -- smoke.lua: plays whole runs headless on the built cart (make build first).
 --   lua tests/smoke.lua [cat-astrophe.lua]
 -- Fails on any runtime error, a run that never ends, or a stage that never comes.
-local stub = dofile("tests/tic_stub.lua")
+local stub = dofile("lib/ticlib/test/tic_stub.lua")
 local cart = arg[1] or "cat-astrophe.lua"
 local fh = assert(io.open(cart))
 -- without a PALETTE section TIC-80 loads an all-black palette: a silent black screen

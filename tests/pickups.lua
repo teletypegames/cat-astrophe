@@ -1,7 +1,7 @@
 -- pickups.lua: lua tests/pickups.lua (from the repo root)
 -- Pickup spawning rules, catnip trance and spray scare-off on a bare game state.
-local stub = dofile("tests/tic_stub.lua")
-stub.load("core.lua", "paths.lua", "stages.lua", "player.lua", "cats.lua", "pickups.lua")
+local stub = dofile("lib/ticlib/test/tic_stub.lua")
+stub.load("core.lua", "../lib/ticlib/core/core.lua", "paths.lua", "stages.lua", "player.lua", "cats.lua", "pickups.lua")
 
 local function state()
   local g = {score = 0, stage = 1, mouse = player.new(), cats = {}, pickups = {}, prints = {},

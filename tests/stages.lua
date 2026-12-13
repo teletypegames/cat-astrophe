@@ -1,6 +1,6 @@
 -- stages.lua: lua tests/stages.lua (from the repo root)
-local stub = dofile("tests/tic_stub.lua")
-stub.load("core.lua", "stages.lua")
+local stub = dofile("lib/ticlib/test/tic_stub.lua")
+stub.load("core.lua", "../lib/ticlib/core/core.lua", "stages.lua")
 
 local gates = {[0] = 1, [9] = 1, [10] = 2, [24] = 2, [25] = 3, [45] = 4, [69] = 4,
   [70] = 5, [99] = 5, [100] = 6, [129] = 6, [130] = 7, [400] = 16}
