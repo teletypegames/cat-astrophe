@@ -53,6 +53,15 @@ check(stub.calls.map[1][1] == 2 and stub.calls.map[1][6] == 16, "a moved logo, c
 for _ = 1, 3 do core.tick() end
 check(core.scene == next_scene, "wait moves on")
 
+-- tiles from TILE0, laid into the map once
+ttg.TILE0 = 16
+stub.reset_calls()
+ttg.logo(0, 0)
+ttg.logo(0, 0)
+local ms = stub.calls.mset
+check(#ms == 17 * 13 and ms[1][1] == 2 and ms[1][2] == 3 and ms[1][3] == 16 and ms[18][3] == 33 and ms[18][2] == 4, "the tiles laid once")
+check(#stub.calls.map == 2, "drawn each time")
+
 check(pmem(1, 9) == 9 and pmem(1) == 9 and pmem(2) == 0, "the stub's pmem")
 stub.held[A] = true
 check(btn(A) and btnp(A), "btnp on the press")

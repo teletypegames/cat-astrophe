@@ -62,7 +62,7 @@ one made. The game's own globals must not take these names.
 | File | Gives | The game gives |
 |---|---|---|
 | `core/core.lua` | `core.f` (the frame count), `core.clamp`, `core.go(scene, args)`, `core.tick()`; it adds them to the game's `core` table (listed after the game's `core.lua`, which may make the table with its own fields) or makes it | its scenes: `{enter = fn(args) or nil, update = fn(), draw = fn()}`; `TIC()` calls `core.go` once, then `core.tick()` every frame |
-| `ttg/ttg.lua` | `ttg.logo(x, y)`, `ttg.screen{text, wait, skip, after}` (a scene: black, the logo centred under an optional line; a button skips after 20 frames, `wait` moves on by itself) | `W`, `H`, and the logo in its map: 17x13 cells at `ttg.MX`, `ttg.MY` (30, 0 unless the game sets them), a WarpEngine Paint export of its `assets_src/ttg_logo.aseprite` |
+| `ttg/ttg.lua` | `ttg.logo(x, y)`, `ttg.screen{text, wait, skip, after}` (a scene: black, the logo centred under an optional line; a button skips after 20 frames, `wait` moves on by itself) | `W`, `H`, and the logo, a WarpEngine Paint export of its `assets_src/ttg_logo.aseprite`: 17x13 cells of its map at `ttg.MX`, `ttg.MY` (30, 0 unless the game sets them), or 17x13 tiles from `ttg.TILE0` (set by the game), laid into the map RAM there on the first draw |
 | `test/tic_stub.lua` | the TIC-80 API for plain Lua: drawing and sound calls recorded in `stub.calls`, `btn` / `btnp` from `stub.held` (`stub.step()` ends a frame), `pmem` in `stub.pmem`, `print` returning the width, `stub.load(...)` (files from `inc/`), `stub.log` (Lua's own print) | – |
 
 `make check` runs the self-test (`test/run.lua`) and luacheck; CI runs the same.
