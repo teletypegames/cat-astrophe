@@ -1,0 +1,26 @@
+# A common lib is not catalog software: no WarpEngine marker, nothing is published.
+# Tag a release (vX.Y.Z, the same as VERSION) only on a green pipeline.
+when:
+  - event: [push, tag, pull_request]
+
+steps:
+  - name: core-ttg
+    image: alpine:3.20
+    commands:
+      - sh tools/check-core-ttg.sh
+
+  - name: test
+    image: alpine:3.20
+    commands:
+      - apk add --no-cache lua5.4 lua5.4-dev luarocks gcc musl-dev make >/dev/null
+      - ln -sf /usr/bin/lua5.4 /usr/bin/lua
+      - luarocks-5.4 install luacheck >/dev/null
+      - make test lint
+
+  - name: version
+    image: alpine:3.20
+    when:
+      - event: tag
+    commands:
+      - test "v$(cat VERSION)" = "$CI_COMMIT_TAG" || { echo "tag $CI_COMMIT_TAG does not match VERSION $(cat VERSION)"; exit 1; }
+
