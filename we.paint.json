@@ -1,0 +1,59 @@
+{
+  "colors": {},
+  "exports": {
+    "assets_src/boing.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/catnip.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/catnip_small.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/chonk.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/floof.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/floor.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/hatch.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/mouse.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/mouse_classic.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/mouse_dead.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/mouse_dead_classic.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/schrod.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/schrod_empty.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/sparky.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/spray.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/spray_small.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/ttg_logo.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    },
+    "assets_src/zoomies.aseprite": {
+      "path": "inc/meta/meta.assets.lua"
+    }
+  }
+}
